@@ -1,4 +1,4 @@
-# ZAP-[NazwaZespolu] — [Nazwa systemu]
+# Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi
 
 > Projekt systemu informatycznego realizowany w ramach przedmiotu **Zaawansowany projekt zespołowy cz. 1**.
 > Produktem semestru jest **Zwarty Dokument Projektowy** (bez implementacji).
@@ -8,24 +8,26 @@
 | | |
 |---|---|
 | **Temat** | nr 11 : Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi |
-| **Klient (Zamawiający)** | [Wojciech Moniuszko] — w roli Zamawiającego: prowadzący zajęcia |
-| **Grupa zajęciowa** | [G2] |
-| **Bieżąca wersja** | [v0.1 / v0.5 / v0.9 / v1.0] — patrz [Releases](../../releases) |
-| **Status** | [w opracowaniu / do przeglądu / do odbioru / odebrany / odebrany warunkowo] |
+| **Klient (Zamawiający)** | Wojciech Moniuszko — w roli Zamawiającego: prowadzący zajęcia |
+| **Grupa zajęciowa** | G2 |
+| **Bieżąca wersja** | Do potwierdzenia — patrz [Releases](../../releases) |
+| **Status** | W opracowaniu |
 
 ## Zespół
 
+**Nazwa zespołu:** do potwierdzenia przez prowadzącego.
+
 | Imię i nazwisko | Rola | Login GitHub |
 |---|---|---|
-| [ Artur Prus] | Project Manager | @[ zorroAP50] |
-| [ ] | Analityk Biznesowy | @[ ] |
-| [ ] | Architekt Systemu | @[ ] |
-| [ ] | Projektant Danych i Bezpieczeństwa | @[ ] |
-| [ Grzegorz Słabik] | QA / Tech Writer | @[ ] |
+| Artur Prus | Project Manager | @zorroAP50 |
+| Do ustalenia | Analityk Biznesowy | Do uzupełnienia |
+| Do ustalenia | Architekt Systemu | Do uzupełnienia |
+| Do ustalenia | Projektant Danych i Bezpieczeństwa | Do uzupełnienia |
+| Grzegorz Słabik | QA / Tech Writer | @gregleonidas35 |
 
 ## Cel systemu (2–3 zdania)
 
-[Celem systemu jest obsługa wypożyczeń sprzętu budowlanego i narzędzi w wielu oddziałach, od rezerwacji po zwrot i rozliczenie kaucji. Klient może sprawdzić dostępność sprzętu w wybranym oddziale i terminie oraz złożyć rezerwację. System sprawdza, czy rezerwacja nie koliduje z inną, a pracownik wypożyczalni rejestruje wydanie i zwrot sprzętu, sporządza protokół w razie uszkodzenia i rozlicza kaucję.]
+Celem systemu jest obsługa wypożyczeń sprzętu budowlanego i narzędzi w wielu oddziałach, od rezerwacji po zwrot i rozliczenie kaucji. Klient może sprawdzić dostępność sprzętu w wybranym oddziale i terminie oraz złożyć rezerwację. System sprawdza, czy rezerwacja nie koliduje z inną, a pracownik wypożyczalni rejestruje wydanie i zwrot sprzętu, sporządza protokół w razie uszkodzenia i rozlicza kaucję.
 
 ## Zwarty Dokument Projektowy
 
