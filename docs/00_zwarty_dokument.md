@@ -1,15 +1,15 @@
-# PROJEKT SYSTEMU INFORMATYCZNEGO: [NAZWA SYSTEMU]
+# PROJEKT SYSTEMU INFORMATYCZNEGO: PLATFORMA WYPOŻYCZALNI SPRZĘTU BUDOWLANEGO I NARZĘDZI
 
-**Dokumentacja Projektowa Techniczna** | Wersja: [1.0] | Data: [RRRR-MM-DD]
+**Dokumentacja Projektowa Techniczna** | Wersja: w opracowaniu | Data: [2026-11-29]
 
-**Zespół Wykonawczy:** [Nazwa/Numer Zespołu] | **Grupa:** [G1/G2] | **Repozytorium:** [https://github.com/…/ZAP-NazwaZespolu]
+**Zespół Wykonawczy:** nazwa do potwierdzenia przez prowadzącego | **Grupa:** [G2] | **Repozytorium:** [ZPZ_26-G007](https://github.com/zorroAP50/ZPZ_26-G007)
 
-**Zamawiający:** [Organizacja z opisu tematu] (w roli Zamawiającego: prowadzący zajęcia)
+**Zamawiający:** Ogólnokrajowa sieć wypożyczalni sprzętu budowlanego i narzędzi (w roli Zamawiającego: prowadzący zajęcia)
 **Przedmiot:** Zaawansowany projekt zespołowy cz. 1
 
 | Rola | Imię i nazwisko |
 |---|---|
-| Project Manager | [ ] |
+| Project Manager | Artur (@zorroAP50) |
 | Analityk Biznesowy | [ ] |
 | Architekt Systemu | [ ] |
 | Projektant Danych i Bezpieczeństwa | [ ] |
