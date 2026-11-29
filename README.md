@@ -20,7 +20,7 @@
 | Imię i nazwisko | Rola | Login GitHub |
 |---|---|---|
 | Artur Prus | Project Manager | @zorroAP50 |
-| Do ustalenia | Analityk Biznesowy | Do uzupełnienia |
+| Kinga Rypińska | Analityk Biznesowy | Do uzupełnienia |
 | Do ustalenia | Architekt Systemu | Do uzupełnienia |
 | Do ustalenia | Projektant Danych i Bezpieczeństwa | Do uzupełnienia |
 | Grzegorz Słabik | QA / Tech Writer | @gregleonidas35 |
