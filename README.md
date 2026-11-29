@@ -3,6 +3,8 @@
 > Projekt systemu informatycznego realizowany w ramach przedmiotu **Zaawansowany projekt zespołowy cz. 1**.
 > Produktem semestru jest **Zwarty Dokument Projektowy** (bez implementacji).
 
+<img src="docs/logo-wypozyczalni.png" alt="Logo projektu: wiertarka i strzałki symbolizujące wypożyczenie i zwrot" width="160">
+
 | | |
 |---|---|
 | **Temat** | nr 11 : Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi |
