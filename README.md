@@ -21,7 +21,7 @@
 | [ ] | Analityk Biznesowy | @[ ] |
 | [ ] | Architekt Systemu | @[ ] |
 | [ ] | Projektant Danych i Bezpieczeństwa | @[ ] |
-| [ ] | QA / Tech Writer | @[ ] |
+| [ Grzegorz Słabik] | QA / Tech Writer | @[ ] |
 
 ## Cel systemu (2–3 zdania)
 
