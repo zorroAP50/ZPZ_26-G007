@@ -74,14 +74,14 @@ N — niski, Ś — średni, W — wysoki. Udział zewnętrznego serwisu jest za
 | Imię i nazwisko | Rola wiodąca | Login GitHub | Zastępstwo |
 |---|---|---|---|
 | Artur (nazwisko do uzupełnienia) | Project Manager | @zorroAP50 | Do ustalenia |
-| Do ustalenia | Analityk Biznesowy | Do uzupełnienia | Do ustalenia |
+| Kinga Rypińska | Analityk Biznesowy | Do uzupełnienia | Do ustalenia |
 | Do ustalenia | Architekt Systemu | Do uzupełnienia | Do ustalenia |
 | Do ustalenia | Projektant Danych i Bezpieczeństwa | Do uzupełnienia | Do ustalenia |
 | Grzegorz Słabik | QA / Tech Writer | @gregleonidas35 | Do ustalenia |
 
 **Macierz RACI.** R wykonuje zadanie, A odpowiada za wynik, C jest konsultowany, I jest informowany. W każdym wierszu jest jedno A. Proponowany podział według ról należy przypisać do osób po ustaleniu składu.
 
-| Zadanie / produkt | Artur (PM) | Analityk | Architekt | Projektant Danych i Bezpieczeństwa | Grzegorz (QA / Tech Writer) |
+| Zadanie / produkt | Artur (PM) | Kinga (Analityk) | Architekt | Projektant Danych i Bezpieczeństwa | Grzegorz (QA / Tech Writer) |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Rozdz. 1 — Karta projektu | A/R | C | I | I | C |
 | Rozdz. 2 — Wymagania (FR) | C | A/R | C | I | R |
