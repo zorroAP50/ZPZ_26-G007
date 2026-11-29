@@ -5,9 +5,9 @@
 
 | | |
 |---|---|
-| **Temat** | nr [__] z listy tematów: [pełna nazwa tematu] |
-| **Klient (Zamawiający)** | [organizacja z opisu tematu] — w roli Zamawiającego: prowadzący zajęcia |
-| **Grupa zajęciowa** | [G1 / G2] |
+| **Temat** | nr [11] z listy tematów: [Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi] |
+| **Klient (Zamawiający)** | [Wojciech Moniuszko] — w roli Zamawiającego: prowadzący zajęcia |
+| **Grupa zajęciowa** | [G2] |
 | **Bieżąca wersja** | [v0.1 / v0.5 / v0.9 / v1.0] — patrz [Releases](../../releases) |
 | **Status** | [w opracowaniu / do przeglądu / do odbioru / odebrany / odebrany warunkowo] |
 
@@ -15,7 +15,7 @@
 
 | Imię i nazwisko | Rola | Login GitHub |
 |---|---|---|
-| [ Artur] | Project Manager | @[ ] |
+| [ Artur Prus] | Project Manager | @[ zorroAP50] |
 | [ ] | Analityk Biznesowy | @[ ] |
 | [ ] | Architekt Systemu | @[ ] |
 | [ ] | Projektant Danych i Bezpieczeństwa | @[ ] |
