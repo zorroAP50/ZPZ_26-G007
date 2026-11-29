@@ -15,7 +15,7 @@
 
 | Imię i nazwisko | Rola | Login GitHub |
 |---|---|---|
-| [ ] | Project Manager | @[ ] |
+| [ Artur] | Project Manager | @[ ] |
 | [ ] | Analityk Biznesowy | @[ ] |
 | [ ] | Architekt Systemu | @[ ] |
 | [ ] | Projektant Danych i Bezpieczeństwa | @[ ] |
