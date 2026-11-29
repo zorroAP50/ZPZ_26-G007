@@ -10,9 +10,9 @@
 | Rola | Imię i nazwisko |
 |---|---|
 | Project Manager | Artur Prus (@zorroAP50) |
-| Analityk Biznesowy | Do uzupełnienia |
-| Architekt Systemu | Do uzupełnienia |
-| Projektant Danych i Bezpieczeństwa | Do uzupełnienia |
+| Analityk Biznesowy | [ ] |
+| Architekt Systemu | [ ] |
+| Projektant Danych i Bezpieczeństwa | [ ] |
 | QA / Tech Writer | Grzegorz Słabik (@gregleonidas35) |
 
 <!--
@@ -28,10 +28,10 @@ PDF NIE jest commitowany (.gitignore) — dołączamy go do GitHub Release v1.0.
 
 | Wersja | Data | Autor(zy) | Zakres zmian | Recenzent |
 |---|---|---|---|---|
-| 0.1 | Do uzupełnienia | Do uzupełnienia | Karta projektu v0.1, pierwsze User Stories | Do uzupełnienia |
-| 0.5 | Do uzupełnienia | Do uzupełnienia | Rozdz. 1–2 kompletne | Do uzupełnienia |
-| 0.9 | Do uzupełnienia | Do uzupełnienia | Rozdz. 3–6, poprawki po przeglądzie v0.5 | Do uzupełnienia |
-| 1.0 | Do uzupełnienia | Do uzupełnienia | Wersja do odbioru, poprawki po recenzji krzyżowej i autokontroli | Do uzupełnienia |
+| 0.1 | [ ] | [ ] | Karta projektu v0.1, pierwsze User Stories | [ ] |
+| 0.5 | [ ] | [ ] | Rozdz. 1–2 kompletne | [ ] |
+| 0.9 | [ ] | [ ] | Rozdz. 3–6, poprawki po przeglądzie v0.5 | [ ] |
+| 1.0 | [ ] | [ ] | Wersja do odbioru, poprawki po recenzji krzyżowej i autokontroli | [ ] |
 
 ## Spis treści
 
