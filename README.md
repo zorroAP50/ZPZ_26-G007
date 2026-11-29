@@ -1,4 +1,4 @@
-# ZAP-[NazwaZespolu] — [Nazwa systemu]
+# Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi
 
 > Projekt systemu informatycznego realizowany w ramach przedmiotu **Zaawansowany projekt zespołowy cz. 1**.
 > Produktem semestru jest **Zwarty Dokument Projektowy** (bez implementacji).
@@ -9,13 +9,15 @@
 | **Klient (Zamawiający)** | [Wojciech Moniuszko] — w roli Zamawiającego: prowadzący zajęcia |
 | **Grupa zajęciowa** | [G2] |
 | **Bieżąca wersja** | [v0.1 / v0.5 / v0.9 / v1.0] — patrz [Releases](../../releases) |
-| **Status** | [w opracowaniu / do przeglądu / do odbioru / odebrany / odebrany warunkowo] |
+| **Status** | W opracowaniu |
 
 ## Zespół
 
+**Nazwa zespołu:** do potwierdzenia przez prowadzącego.
+
 | Imię i nazwisko | Rola | Login GitHub |
 |---|---|---|
-| [ Artur Prus] | Project Manager | @[ zorroAP50] |
+| Artur | Project Manager | @zorroAP50 |
 | [ ] | Analityk Biznesowy | @[ ] |
 | [ ] | Architekt Systemu | @[ ] |
 | [ ] | Projektant Danych i Bezpieczeństwa | @[ ] |
@@ -30,7 +32,7 @@
 | Rozdz. | Plik | Właściciel | Status |
 |---|---|---|---|
 | — | [Strona tytułowa, historia zmian, spis treści](docs/00_zwarty_dokument.md) | QA / Tech Writer | ☐ |
-| 1 | [Karta Projektu i Uzasadnienie Biznesowe](docs/01_karta_projektu.md) | PM | ☐ |
+| 1 | [Karta Projektu i Uzasadnienie Biznesowe](docs/01_karta_projektu.md) | PM | ◐ |
 | 2 | [Specyfikacja Wymagań Systemowych](docs/02_wymagania.md) | Analityk + QA | ☐ |
 | 3 | [Architektura Systemu i Decyzje Technologiczne](docs/03_architektura.md) | Architekt | ☐ |
 | 4 | [Szczegółowy Projekt Danych i Logiki](docs/04_dane_i_logika.md) | Projektant Danych + Architekt | ☐ |
