@@ -1,8 +1,8 @@
 # PROJEKT SYSTEMU INFORMATYCZNEGO: [NAZWA SYSTEMU]
 
-**Dokumentacja Projektowa Techniczna** | Wersja: [1.0] | Data: [RRRR-MM-DD]
+**Dokumentacja Projektowa Techniczna** | Wersja: [1.0] | Data: [2026-11-29]
 
-**Zespół Wykonawczy:** [Nazwa/Numer Zespołu] | **Grupa:** [G1/G2] | **Repozytorium:** [https://github.com/…/ZAP-NazwaZespolu]
+**Zespół Wykonawczy:** [Nazwa/Numer Zespołu] | **Grupa:** [G2] | **Repozytorium:** [https://github.com/…/ZAP-ZPZ_26-G007]
 
 **Zamawiający:** [Organizacja z opisu tematu] (w roli Zamawiającego: prowadzący zajęcia)
 **Przedmiot:** Zaawansowany projekt zespołowy cz. 1
