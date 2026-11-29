@@ -1,19 +1,19 @@
-# PROJEKT SYSTEMU INFORMATYCZNEGO: [NAZWA SYSTEMU]
+# PROJEKT SYSTEMU INFORMATYCZNEGO: PLATFORMA WYPOŻYCZALNI SPRZĘTU BUDOWLANEGO I NARZĘDZI
 
-**Dokumentacja Projektowa Techniczna** | Wersja: [1.0] | Data: [2026-11-29]
+**Dokumentacja Projektowa Techniczna** | Wersja: w opracowaniu | Data: 2026-11-29
 
-**Zespół Wykonawczy:** [Nazwa/Numer Zespołu] | **Grupa:** [G2] | **Repozytorium:** [https://github.com/…/ZAP-ZPZ_26-G007]
+**Zespół Wykonawczy:** nazwa do potwierdzenia przez prowadzącego | **Grupa:** G2 | **Repozytorium:** [ZPZ_26-G007](https://github.com/zorroAP50/ZPZ_26-G007)
 
-**Zamawiający:** [Organizacja z opisu tematu] (w roli Zamawiającego: prowadzący zajęcia)
+**Zamawiający:** Ogólnokrajowa sieć wypożyczalni sprzętu budowlanego i narzędzi (w roli Zamawiającego: prowadzący zajęcia)
 **Przedmiot:** Zaawansowany projekt zespołowy cz. 1
 
 | Rola | Imię i nazwisko |
 |---|---|
-| Project Manager | [Artur Prus ] |
-| Analityk Biznesowy | [ ] |
-| Architekt Systemu | [ ] |
-| Projektant Danych i Bezpieczeństwa | [ ] |
-| QA / Tech Writer | [ ] |
+| Project Manager | Artur Prus (@zorroAP50) |
+| Analityk Biznesowy | Do uzupełnienia |
+| Architekt Systemu | Do uzupełnienia |
+| Projektant Danych i Bezpieczeństwa | Do uzupełnienia |
+| QA / Tech Writer | Grzegorz Słabik (@gregleonidas35) |
 
 <!--
 Ten plik służy dwóm celom:
@@ -28,10 +28,10 @@ PDF NIE jest commitowany (.gitignore) — dołączamy go do GitHub Release v1.0.
 
 | Wersja | Data | Autor(zy) | Zakres zmian | Recenzent |
 |---|---|---|---|---|
-| 0.1 | [ ] | [ ] | Karta projektu v0.1, pierwsze User Stories | [ ] |
-| 0.5 | [ ] | [ ] | Rozdz. 1–2 kompletne | [ ] |
-| 0.9 | [ ] | [ ] | Rozdz. 3–6, poprawki po przeglądzie v0.5 | [ ] |
-| 1.0 | [ ] | [ ] | Wersja do odbioru, poprawki po recenzji krzyżowej i autokontroli | [ ] |
+| 0.1 | Do uzupełnienia | Do uzupełnienia | Karta projektu v0.1, pierwsze User Stories | Do uzupełnienia |
+| 0.5 | Do uzupełnienia | Do uzupełnienia | Rozdz. 1–2 kompletne | Do uzupełnienia |
+| 0.9 | Do uzupełnienia | Do uzupełnienia | Rozdz. 3–6, poprawki po przeglądzie v0.5 | Do uzupełnienia |
+| 1.0 | Do uzupełnienia | Do uzupełnienia | Wersja do odbioru, poprawki po recenzji krzyżowej i autokontroli | Do uzupełnienia |
 
 ## Spis treści
 
@@ -82,4 +82,4 @@ Załączniki: [Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Maki
 
 ## Załącznik B. Recenzje i odbiór
 
-Rejestr uwag z recenzji krzyżowej i od Zamawiającego: Issues z etykietami `recenzja`, `uwaga-prowadzacego` i `uwaga-odbioru` w repozytorium. Protokół zdawczo-odbiorczy: `zalaczniki/protokol_odbioru.md`, zaakceptowany na sesji odbiorczej w PR nr [#… — uzupełnia PM].
+Rejestr uwag z recenzji krzyżowej i od Zamawiającego: Issues z etykietami `recenzja`, `uwaga-prowadzacego` i `uwaga-odbioru` w repozytorium. Protokół zdawczo-odbiorczy: `zalaczniki/protokol_odbioru.md`, zaakceptowany na sesji odbiorczej w PR nr do uzupełnienia przez PM.
