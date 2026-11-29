@@ -9,7 +9,7 @@
 
 | Rola | Imię i nazwisko |
 |---|---|
-| Project Manager | [ ] |
+| Project Manager | [Artur Prus ] |
 | Analityk Biznesowy | [ ] |
 | Architekt Systemu | [ ] |
 | Projektant Danych i Bezpieczeństwa | [ ] |
