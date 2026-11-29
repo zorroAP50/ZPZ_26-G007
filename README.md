@@ -23,7 +23,7 @@
 
 ## Cel systemu (2–3 zdania)
 
-[Dla kogo powstaje system, jaki problem rozwiązuje i jaka jest najważniejsza korzyść biznesowa.]
+[Celem systemu jest obsługa wypożyczeń sprzętu budowlanego i narzędzi w wielu oddziałach, od rezerwacji po zwrot i rozliczenie kaucji. Klient może sprawdzić dostępność sprzętu w wybranym oddziale i terminie oraz złożyć rezerwację. System sprawdza, czy rezerwacja nie koliduje z inną, a pracownik wypożyczalni rejestruje wydanie i zwrot sprzętu, sporządza protokół w razie uszkodzenia i rozlicza kaucję.]
 
 ## Zwarty Dokument Projektowy
 
