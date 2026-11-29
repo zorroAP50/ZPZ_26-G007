@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| **Temat** | nr [11] z listy tematów: [Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi] |
+| **Temat** | nr 11 : Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi |
 | **Klient (Zamawiający)** | [Wojciech Moniuszko] — w roli Zamawiającego: prowadzący zajęcia |
 | **Grupa zajęciowa** | [G2] |
 | **Bieżąca wersja** | [v0.1 / v0.5 / v0.9 / v1.0] — patrz [Releases](../../releases) |
