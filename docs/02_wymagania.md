@@ -1,127 +1,95 @@
 # 2. Specyfikacja Wymagań Systemowych
 
-<!--
-Właściciel wiodący: Analityk Biznesowy (FR, procesy) + QA / Tech Writer (NFR, testowalność). Termin: v0.5.
-Minimum: ≥ 2 profile aktorów; ≥ 2 diagramy procesów (UML aktywności lub BPMN) ze ścieżkami błędów;
-10–15 User Stories z MoSCoW, Given/When/Then dla każdego "Must"; 6–8 mierzalnych NFR z ≥ 4 charakterystyk ISO/IEC 25010.
-Typowe błędy: wiele funkcji w jednej US ("…i…i…"); US z perspektywy systemu ("Jako system…");
-NFR bez liczby i warunków pomiaru; diagram bez ścieżki błędu; inne nazwy aktorów w diagramie i w tabeli.
--->
+Zakres roboczy `v0.1` obejmuje pięć wymagań Must Have dla tematu nr 11 — Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi.
 
-## 2.1. Aktorzy systemu (role użytkowników i uprawnienia)
+## 2.1. Aktorzy systemu
 
-| ID | Aktor | Opis | Kluczowe uprawnienia | Interesariusz |
-|---|---|---|---|---|
-| ACT-01 | [Gość] | [niezalogowany użytkownik] | [przeglądanie oferty] | INT-02 |
-| ACT-02 | [Klient] | [ ] | [ ] | INT-02 |
-| ACT-03 | [Pracownik obsługi] | [ ] | [ ] | INT-03 |
-| ACT-04 | [Administrator] | [ ] | [zarządzanie kontami i słownikami] | INT-04 |
-| ACT-05 | [System zewnętrzny — np. bramka płatności] | aktor systemowy | [ ] | INT-05 |
+| ID | Aktor | Kluczowe uprawnienia | Interesariusz |
+|---|---|---|---|
+| ACT-01 | Gość | Przegląda katalog i sprawdza dostępność sprzętu. | INT-02 |
+| ACT-02 | Klient indywidualny lub firmowy | Sprawdza dostępność, składa rezerwację i widzi jej potwierdzenie. | INT-02 |
+| ACT-03 | Pracownik oddziału | Obsługuje rezerwacje w swoim oddziale, rejestruje wydania i zwroty, sporządza protokoły i rozlicza kaucje w ramach nadanych uprawnień. | INT-03 |
+| ACT-04 | Administrator systemu | Zarządza kontami pracowników oraz ich dostępem do oddziałów. | INT-04 |
 
 ## 2.2. Modele procesów biznesowych
 
-<!--
-Każdy proces: ID, nazwa, wyzwalacz, aktorzy, ścieżka główna (happy path) + ≥ 1 ścieżka błędu/alternatywna.
-Tory (swimlanes) w Mermaid: subgraph na aktora. BPMN z innego narzędzia → źródło w docs/diagramy/, SVG w docs/img/.
-Wzorce: S08 — atlas diagramów.
--->
+Identyfikatory dla diagramów opracowywanych na etapie `v0.5`:
 
-### PROC-01: [Nazwa procesu, np. Rezerwacja terminu]
-
-**Wyzwalacz:** [ ] · **Aktorzy:** ACT-02, ACT-03 · **Powiązane wymagania:** FR-01, FR-02, FR-03
-
-```mermaid
-flowchart TD
-    subgraph K["Klient (ACT-02)"]
-        S([Start]) --> A1[Wybiera usługę i termin]
-        A1 --> A2[Potwierdza dane]
-    end
-    subgraph SYS["System"]
-        A2 --> B1{Termin wolny?}
-        B1 -- tak --> B2[Zapisuje rezerwację<br/>status: NOWA]
-        B1 -- nie --> B3[Wyświetla komunikat<br/>i proponuje inne terminy]
-        B3 --> A1
-        B2 --> B4[Wysyła potwierdzenie e-mail]
-    end
-    subgraph P["Pracownik obsługi (ACT-03)"]
-        B4 --> C1{Akceptuje?}
-        C1 -- tak --> C2[Zatwierdza rezerwację]
-        C1 -- nie --> C3[Odrzuca z uzasadnieniem]
-    end
-    C2 --> E([Koniec])
-    C3 --> E
-```
-
-**Opis:** [1–3 zdania: co pokazuje diagram, jakie są ścieżki błędów]
-
-### PROC-02: [Nazwa procesu]
-
-**Wyzwalacz:** [ ] · **Aktorzy:** [ ] · **Powiązane wymagania:** [ ]
-
-```mermaid
-flowchart TD
-    S([Start]) --> A[Krok 1]
-    A --> D{Warunek?}
-    D -- tak --> B[Krok 2]
-    D -- nie --> X[Obsługa błędu]
-    B --> E([Koniec])
-    X --> E
-```
-
-**Opis:** [ ]
+| ID | Proces | Powiązane wymagania |
+|---|---|---|
+| PROC-01 | Sprawdzenie dostępności i rezerwacja sprzętu | FR-01, FR-02 |
+| PROC-02 | Wydanie, zwrot i rozliczenie kaucji | FR-03, FR-04, FR-05 |
 
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
-<!-- Priorytet MoSCoW: Must / Should / Could / Won't. Kryteria akceptacji Given/When/Then — obowiązkowo dla każdego Must. -->
+| ID | Tytuł | User Story | Priorytet | Proces | Moduł |
+|---|---|---|---|---|---|
+| FR-01 | Sprawdzenie dostępności | Jako klient chcę sprawdzić dostępność wybranego sprzętu w danym oddziale i terminie, aby zaplanować wypożyczenie. | Must | PROC-01 | MOD-01 |
+| FR-02 | Rezerwacja sprzętu | Jako klient chcę potwierdzić rezerwację dostępnego sprzętu, aby mieć zagwarantowaną jego dostępność w wybranym terminie. | Must | PROC-01 | MOD-02 |
+| FR-03 | Rejestracja wydania | Jako pracownik oddziału chcę zarejestrować wydanie sprzętu, aby ustalić, który egzemplarz i w jakim stanie przekazano klientowi. | Must | PROC-02 | MOD-03 |
+| FR-04 | Rejestracja zwrotu | Jako pracownik oddziału chcę zarejestrować stan zwracanego sprzętu, aby udokumentować wynik kontroli przy zwrocie. | Must | PROC-02 | MOD-04 |
+| FR-05 | Rozliczenie kaucji | Jako pracownik oddziału chcę rozliczyć kaucję po zwrocie sprzętu, aby zapisać, ile zwrócono klientowi i z jakiego powodu potrącono ewentualną kwotę. | Must | PROC-02 | MOD-05 |
 
-### Zestawienie
+### FR-01 — Sprawdzenie dostępności
 
-| ID | Tytuł | User Story | Aktor | Priorytet | Proces | Moduł |
-|---|---|---|---|---|---|---|
-| FR-01 | [ ] | Jako [aktor] chcę [akcja], aby [wartość]. | ACT-02 | Must | PROC-01 | MOD-01 |
-| FR-02 | [ ] | Jako … chcę … aby … | | Must | | |
-| FR-03 | [ ] | | | Must | | |
-| FR-04 | [ ] | | | Must | | |
-| FR-05 | [ ] | | | Must | | |
-| FR-06 | [ ] | | | Should | | |
-| FR-07 | [ ] | | | Should | | |
-| FR-08 | [ ] | | | Should | | |
-| FR-09 | [ ] | | | Could | | |
-| FR-10 | [ ] | | | Won't (v1.0) | | |
+- **Given:** W oddziale A jest jeden sprawny egzemplarz wybranego sprzętu. W podanym terminie egzemplarz nie jest objęty inną rezerwacją ani wypożyczeniem.
+- **When:** Klient sprawdza dostępność tego sprzętu w oddziale A i podanym terminie.
+- **Then:** System wyświetla informację o dostępności jednego egzemplarza.
 
-### Kryteria akceptacji
+**Brak dostępności**
 
-#### FR-01: [Tytuł]
+- **Given:** Jedyny egzemplarz w oddziale A jest zajęty przez rezerwację, której termin pokrywa się częściowo z wybranym terminem.
+- **When:** Klient sprawdza dostępność dla tego oddziału i terminu.
+- **Then:** System wyświetla brak dostępności w oddziale A.
 
-- **Given** [stan początkowy, np. klient jest zalogowany i termin 12.03 10:00 ma wolne miejsca]
-- **When** [akcja, np. klient wybiera termin i klika „Rezerwuj”]
-- **Then** [oczekiwany wynik, np. system zapisuje rezerwację ze statusem NOWA i wysyła e-mail z numerem rezerwacji]
+### FR-02 — Rezerwacja sprzętu
 
-*Scenariusz błędu:*
+- **Given:** Klient wskazał oddział, sprzęt i prawidłowy termin, dla którego sprzęt jest dostępny.
+- **When:** Klient potwierdza rezerwację.
+- **Then:** System ponownie sprawdza dostępność, zapisuje rezerwację i wyświetla jej numer, oddział oraz termin.
 
-- **Given** [ ]
-- **When** [ ]
-- **Then** [ ]
+**Konflikt rezerwacji**
 
-#### FR-02: [Tytuł]
+- **Given:** Dwie osoby próbują jednocześnie zarezerwować ostatni dostępny egzemplarz w tym samym oddziale na pokrywające się terminy.
+- **When:** Obie osoby potwierdzają rezerwację.
+- **Then:** System potwierdza dokładnie jedną rezerwację. Druga osoba otrzymuje komunikat o braku dostępności, a system nie zapisuje dla niej potwierdzonej rezerwacji.
 
-- **Given** [ ]
-- **When** [ ]
-- **Then** [ ]
+### FR-03 — Rejestracja wydania
+
+- **Given:** Pracownik oddziału ma potwierdzoną rezerwację do wydania, a wybrany egzemplarz jest zgodny z rezerwacją i gotowy do wydania.
+- **When:** Pracownik potwierdza wydanie, podając identyfikator egzemplarza, jego stan i kwotę faktycznie pobranej kaucji.
+- **Then:** System zapisuje datę i godzinę wydania, egzemplarz, jego stan i kwotę kaucji pod numerem rezerwacji. Ponowna próba wydania w ramach tej samej rezerwacji nie tworzy kolejnego wydania.
+
+### FR-04 — Rejestracja zwrotu
+
+- **Given:** Wypożyczenie jest otwarte, a pracownik przyjmuje odpowiadający mu egzemplarz.
+- **When:** Pracownik rejestruje zwrot i oznacza sprzęt jako sprawny.
+- **Then:** System zapisuje datę i godzinę zwrotu oraz stan sprzętu. Wypożyczenie można przekazać do rozliczenia kaucji.
+
+**Zwrot uszkodzonego sprzętu**
+
+- **Given:** Pracownik stwierdza uszkodzenie zwracanego egzemplarza.
+- **When:** Pracownik podaje opis uszkodzenia i zatwierdza zwrot.
+- **Then:** System zapisuje protokół powiązany z egzemplarzem i wypożyczeniem oraz wyklucza uszkodzony egzemplarz z dostępnej puli.
+
+### FR-05 — Rozliczenie kaucji
+
+- **Given:** Sprzęt zwrócono bez uszkodzeń, a pobrana kaucja wynosi 500 zł i pozostaje nierozliczona.
+- **When:** Pracownik rejestruje zwrot kaucji.
+- **Then:** System zapisuje kwotę zwrotu 500 zł, kwotę potrącenia 0 zł i oznacza kaucję jako rozliczoną.
+
+**Zatwierdzone potrącenie**
+
+- **Given:** Pobrano 500 zł kaucji, zwrot ma protokół uszkodzeń, a zgodnie z regułą biznesową zatwierdzono potrącenie 120 zł.
+- **When:** Uprawniony pracownik zatwierdza rozliczenie.
+- **Then:** System zapisuje 120 zł potrącenia, 380 zł do zwrotu oraz powiązanie z protokołem. Kolejna próba rozliczenia tej samej kaucji nie tworzy drugiego rozliczenia.
+
+### Reguły do uzgodnienia z zamawiającym
+
+- Czy klient rezerwuje konkretny egzemplarz, czy typ sprzętu, a egzemplarz przydziela oddział?
+- Po jakim czasie wygasa rezerwacja, jeśli klient nie odbierze sprzętu?
+- Kto może zatwierdzić potrącenie z kaucji i jak postępować, gdy koszt szkody jest wyższy niż kaucja?
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 
-<!--
-Charakterystyki ISO/IEC 25010: przydatność funkcjonalna, wydajność, kompatybilność, użyteczność (interaction capability),
-niezawodność, bezpieczeństwo, utrzymywalność, przenaszalność (flexibility), [w wersji 2023 także: safety].
-Każde NFR: wartość + jednostka + warunki + sposób weryfikacji. ZŁE: "System ma być szybki". DOBRE: poniżej.
--->
-
-| ID | Charakterystyka ISO 25010 | Wymaganie (mierzalne) | Sposób weryfikacji (cz. 2) | Priorytet |
-|---|---|---|---|---|
-| NFR-01 | Wydajność — czas odpowiedzi | [95% żądań wyszukiwania terminów obsłużonych w < 500 ms przy 100 równoczesnych użytkownikach] | [test obciążeniowy] | Must |
-| NFR-02 | Bezpieczeństwo — poufność | [hasła przechowywane wyłącznie jako skrót Argon2id; komunikacja wyłącznie TLS 1.2+] | [przegląd konfiguracji] | Must |
-| NFR-03 | Niezawodność — dostępność | [dostępność ≥ 99,5% w miesiącu, poza oknem serwisowym nd. 2:00–4:00] | [monitoring] | Should |
-| NFR-04 | Użyteczność — dostępność cyfrowa | [interfejs zgodny z WCAG 2.1 na poziomie AA] | [audyt narzędziem + test manualny] | Must |
-| NFR-05 | Utrzymywalność | [ ] | [ ] | |
-| NFR-06 | Przenaszalność / kompatybilność | [np. obsługa 2 ostatnich wersji Chrome, Firefox, Edge, Safari] | [ ] | |
+Do opracowania na etapie `v0.5`.
