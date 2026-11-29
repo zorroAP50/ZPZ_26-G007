@@ -25,7 +25,7 @@
 | Do ustalenia | Projektant Danych i Bezpieczeństwa | Do uzupełnienia |
 | Grzegorz Słabik | QA / Tech Writer | @gregleonidas35 |
 
-## Cel systemu (2–3 zdania)
+## Cel systemu
 
 Celem systemu jest obsługa wypożyczeń sprzętu budowlanego i narzędzi w wielu oddziałach, od rezerwacji po zwrot i rozliczenie kaucji. Klient może sprawdzić dostępność sprzętu w wybranym oddziale i terminie oraz złożyć rezerwację. System sprawdza, czy rezerwacja nie koliduje z inną, a pracownik wypożyczalni rejestruje wydanie i zwrot sprzętu, sporządza protokół w razie uszkodzenia i rozlicza kaucję.
 
