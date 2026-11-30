@@ -75,13 +75,13 @@ N — niski, Ś — średni, W — wysoki. Udział zewnętrznego serwisu jest za
 |---|---|---|---|
 | Artur (nazwisko do uzupełnienia) | Project Manager | @zorroAP50 | Do ustalenia |
 | Kinga Rypińska | Analityk Biznesowy | @Kinga043 | Do ustalenia |
-| Do ustalenia | Architekt Systemu | Do uzupełnienia | Do ustalenia |
-| Do ustalenia | Projektant Danych i Bezpieczeństwa | Do uzupełnienia | Do ustalenia |
+| Ireneusz Wyszomirski | Architekt Systemu | @irakis | Do ustalenia |
+| Ireneusz Sulowski | Projektant Danych i Bezpieczeństwa | Do uzupełnienia | Do ustalenia |
 | Grzegorz Słabik | QA / Tech Writer | @gregleonidas35 | Do ustalenia |
 
 **Macierz RACI.** R wykonuje zadanie, A odpowiada za wynik, C jest konsultowany, I jest informowany. W każdym wierszu jest jedno A. Proponowany podział według ról należy przypisać do osób po ustaleniu składu.
 
-| Zadanie / produkt | Artur (PM) | Kinga (Analityk) | Architekt | Projektant Danych i Bezpieczeństwa | Grzegorz (QA / Tech Writer) |
+| Zadanie / produkt | Artur (PM) | Kinga (Analityk) | Ireneusz Wyszomirski (Architekt) | Ireneusz Sulowski (Dane i Bezpieczeństwo) | Grzegorz (QA / Tech Writer) |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Rozdz. 1 — Karta projektu | A/R | C | I | I | C |
 | Rozdz. 2 — Wymagania (FR) | C | A/R | C | I | R |
