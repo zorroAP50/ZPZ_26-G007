@@ -10,7 +10,7 @@
 | Rola | Imię i nazwisko |
 |---|---|
 | Project Manager | Artur Prus (@zorroAP50) |
-| Analityk Biznesowy | Kinga Rypińska |
+| Analityk Biznesowy | Kinga Rypińska (@Kinga043) |
 | Architekt Systemu | Do uzupełnienia |
 | Projektant Danych i Bezpieczeństwa | Do uzupełnienia |
 | QA / Tech Writer | Grzegorz Słabik (@gregleonidas35) |
