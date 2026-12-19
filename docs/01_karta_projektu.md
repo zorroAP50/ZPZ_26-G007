@@ -76,7 +76,7 @@ N — niski, Ś — średni, W — wysoki. Udział zewnętrznego serwisu jest za
 | Artur (nazwisko do uzupełnienia) | Project Manager | @zorroAP50 | Do ustalenia |
 | Kinga Rypińska | Analityk Biznesowy | @Kinga043 | Do ustalenia |
 | Ireneusz Wyszomirski | Architekt Systemu | @irakis | Do ustalenia |
-| Ireneusz Sulowski | Projektant Danych i Bezpieczeństwa | Do uzupełnienia | Do ustalenia |
+| Ireneusz Sulowski | Projektant Danych i Bezpieczeństwa | @isulowski-wspa | Do ustalenia |
 | Grzegorz Słabik | QA / Tech Writer | @gregleonidas35 | Do ustalenia |
 
 **Macierz RACI.** R wykonuje zadanie, A odpowiada za wynik, C jest konsultowany, I jest informowany. W każdym wierszu jest jedno A. Proponowany podział według ról należy przypisać do osób po ustaleniu składu.

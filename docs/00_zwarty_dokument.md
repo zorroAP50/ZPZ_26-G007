@@ -12,7 +12,7 @@
 | Project Manager | Artur Prus (@zorroAP50) |
 | Analityk Biznesowy | Kinga Rypińska (@Kinga043) |
 | Architekt Systemu | Ireneusz Wyszomirski (@irakis) |
-| Projektant Danych i Bezpieczeństwa | Ireneusz Sulowski |
+| Projektant Danych i Bezpieczeństwa | Ireneusz Sulowski (@isulowski-wspa) |
 | QA / Tech Writer | Grzegorz Słabik (@gregleonidas35) |
 
 <!--
