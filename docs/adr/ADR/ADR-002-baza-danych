@@ -1,0 +1,256 @@
+# ADR-002: PostgreSQL i spójność rezerwacji sprzętu
+
+- **Status:** proponowana
+- **Data:** do uzupełnienia przy zatwierdzeniu
+- **Zakres:** baza danych, integralność danych i kontrola współbieżności rezerwacji oraz wypożyczeń
+- **Powiązane decyzje:** ADR-001-styl architektury; ADR-003-uwierzytelnianie
+
+## 1. Kontekst
+
+System zarządza sprzętem budowlanym dostępnym w wielu oddziałach firmy. Klient może zarezerwować konkretny egzemplarz na wybrany termin albo wypożyczyć go bez wcześniejszej rezerwacji.
+
+Wiele osób może jednocześnie sprawdzać dostępność i próbować zarezerwować ten sam egzemplarz. Samo sprawdzenie dostępności przed zapisem nie zapobiega konfliktowi: 
+pomiędzy odczytem a zatwierdzeniem operacji inna transakcja może zarezerwować sprzęt.
+
+System musi również zachować spójność podczas:
+
+- akceptowania lub odrzucania rezerwacji;
+- przekształcania rezerwacji w wypożyczenie;
+- wydawania sprzętu bez rezerwacji (otwrcie zlecenia nadaje status zarezerwowany);
+- przyjmowania zwrotu w innym oddziale;
+- rozliczania kaucji i rejestrowania płatności;
+- obsługi uszkodzenia, zniszczenia lub zaginięcia sprzętu.
+
+Dane mają charakter relacyjny, a kluczowe operacje wymagają transakcyjnego zapisu powiązanych zmian.
+
+## 2. Czynniki wpływające na decyzję
+
+| Potrzeba | Znaczenie dla rozwiązania |
+|---|---|
+| Spójność rezerwacji | Brak dwóch skutecznych rezerwacji/wypozyczeń tego samego egzemplarza w nakładających się terminach. |
+| Integralność danych | Poprawne powiązania użytkowników, sprzętu, oddziałów, rezerwacji i rozliczeń. |
+| Atomowość operacji | Zapis wszystkich wymaganych zmian albo wycofanie całej operacji. |
+| Poprawność finansowa | Dokładne przechowywanie kwot i kontrola reguł rozliczania kaucji. |
+| Obsługa współbieżności | Przewidywalne zachowanie przy równoczesnych żądaniach. |
+| Utrzymywalność | Wersjonowane migracje, czytelny model danych i możliwość testowania ograniczeń. |
+
+## 3. Decyzja
+
+Wybieramy **PostgreSQL** jako główną relacyjną bazę danych systemu.
+
+Spójność będzie zapewniana łącznie przez:
+
+- transakcje ACID;
+- klucze obce, ograniczenia CHECK i ograniczenia unikalności;
+- bazodanową ochronę przed nakładającymi się przydziałami sprzętu;
+- operacje zmieniające rezerwację, wydanie, zwrot, lokalizację lub stan techniczny konkretnego egzemplarza są koordynowane za pomocą blokady jego wiersza w bazie danych;
+- walidację reguł biznesowych w API;
+- idempotencję operacji, które mogą być ponawiane (zabezpieczenie przez unikalny identyfikator operacji).
+
+Walidacja w API zapewnia czytelne komunikaty i kontrolę procesu, ale nie zastępuje ograniczeń bazodanowych.
+
+
+### 3.1. Podstawowe zasady modelu danych
+
+- Model sprzętu opisuje produkt, np. określony model wiertarki.
+- Egzemplarz oznacza fizyczną sztukę z własnym identyfikatorem i numerem inwentarzowym.
+- Rezerwacja i wypożyczenie dotyczą konkretnego egzemplarza.
+- Oddział wydania i oddział zwrotu są przechowywane niezależnie.
+- Status płatności, status kaucji i status wypożyczenia są odrębnymi informacjami.
+- Dane historyczne nie są usuwane kaskadowo razem z kontem lub egzemplarzem. Zasady retencji i anonimizacji wymagają osobnego ustalenia.
+
+## 4. Ochrona przed konfliktującymi rezerwacjami
+
+### 4.1. Wspólna ewidencja zajętości
+
+Wprowadzamy techniczną tabelę przydziałów, np. `przydzial_sprzetu`, wspólną dla rezerwacji i wypożyczeń.
+
+Przydział zawiera co najmniej:
+
+- identyfikator egzemplarza;
+- przedział zajętości;
+- informację, czy blokuje dostępność;
+- powiązanie z rezerwacją, wypożyczeniem albo oboma dokumentami po realizacji rezerwacji.
+
+Przekształcenie rezerwacji w wypożyczenie aktualizuje istniejący przydział zamiast tworzyć konkurujący wpis na ten sam termin.
+
+Wspólna tabela pozwala kontrolować konflikty między rezerwacjami i wypożyczeniami jednym mechanizmem. Niezależne ograniczenia na dwóch osobnych tabelach nie zapewniłyby takiej ochrony.
+
+### 4.2. Przedziały czasu
+
+Terminy przechowujemy jako typ danych: `timestamptz`, a zajętość jako przedział `tstzrange` o semantyce **[od, do)**.
+
+Oznacza to, że początek należy do przedziału, a koniec nie. Dwa przydziały mogą zatem stykać się granicami bez nakładania.
+
+Obowiązuje warunek `od < do`. Jeżeli potrzebny będzie czas na transport, kontrolę lub przygotowanie sprzętu, należy uwzględnić go w przedziale blokującym dostępność.
+
+API wymaga jednoznacznych znaczników czasu z informacją o przesunięciu strefowym. Interfejs prezentuje terminy w odpowiedniej strefie lokalnej.
+
+### 4.3. Ograniczenie bazodanowe
+
+Dla blokujących przydziałów stosujemy ograniczenie wykluczające PostgreSQL oparte na indeksie GiST:
+
+- ten sam identyfikator egzemplarza;
+- nakładające się przedziały czasu;
+- oba przydziały aktywnie blokują dostępność.
+
+Takie połączenie jest niedozwolone.
+
+Dla porównania identyfikatora egzemplarza w indeksie GiST przewidujemy rozszerzenie `btree_gist`. 
+Dostępność rozszerzenia należy potwierdzić dla wybranej usługi hostingowej przed zatwierdzeniem wdrożenia.
+
+Zapytanie sprawdzające dostępność służy prezentacji aktualnego stanu.
+Dopiero pomyślne zatwierdzenie transakcji tworzącej lub aktywującej przydział potwierdza zajęcie terminu.
+
+### 4.4. Rezerwacje oczekujące na decyzję
+
+Przyjmujemy jako proponowaną regułę, że rezerwacja **OCZEKUJĄCA nie blokuje terminu**, a rezerwacja **ZAAKCEPTOWANA blokuje termin**.
+
+Konsekwencje:
+
+- kilka oczekujących zgłoszeń może dotyczyć tego samego terminu;
+- klient musi widzieć, że oczekiwanie nie gwarantuje dostępności;
+- akceptacja wymaga ponownej kontroli i atomowego utworzenia lub aktywowania przydziału;
+- konflikt uniemożliwia akceptację, ale nie musi automatycznie odrzucać zgłoszenia.
+
+Reguła wymaga zatwierdzenia biznesowego. Jeżeli oczekujące rezerwacje mają tymczasowo blokować sprzęt, należy określić czas blokady i sposób jej wygaszania.
+
+## 5. Transakcje i kontrola współbieżności
+
+### 5.1. Wspólny protokół blokowania
+
+Operacje zmieniające przydział, wydanie, zwrot, lokalizację lub stan techniczny egzemplarza blokują jego wiersz przez `SELECT ... FOR UPDATE` przed wykonaniem zmian.
+Dotyczy to również akceptacji rezerwacji. Dzięki temu kontrola dostępności i stanu sprzętu nie konkuruje z równoczesnym wydaniem, zwrotem lub wycofaniem egzemplarza z użytkowania.
+Ograniczenie wykluczające pozostaje niezależną ochroną przed nakładaniem przedziałów.
+Skuteczność reguł obejmujących wiele tabel wymaga konsekwentnego stosowania protokołu blokowania przez wszystkie ścieżki zapisu.
+
+### 5.2. Akceptacja rezerwacji
+
+W jednej transakcji API:
+
+1. Blokuje wiersz egzemplarza oraz sprawdza aktualny status rezerwacji.
+2. Weryfikuje stan techniczny i reguły dostępności.
+3. Tworzy lub aktywuje przydział blokujący termin.
+4. Zmienia status rezerwacji na ZAAKCEPTOWANA.
+5. Zatwierdza transakcję.
+
+Konflikt przydziału powoduje wycofanie całej operacji. API zwraca błąd konfliktu, np. HTTP 409.
+
+### 5.3. Wydanie sprzętu
+
+W jednej transakcji system sprawdza możliwość wydania, tworzy wypożyczenie, zapisuje pobranie kaucji i aktualizuje przydział.
+Przy wypożyczeniu bez rezerwacji tworzony jest nowy przydział. Przy realizacji rezerwacji wykorzystywany jest już istniejący.
+System dodatkowo uniemożliwia istnienie dwóch równoczesnych, niezakończonych wydań tego samego egzemplarza, np. przez częściowy indeks unikalny oparty na stanie wydania.
+
+### 5.4. Zwrot sprzętu
+
+Akceptacja zwrotu obejmuje atomowo wymagane zmiany statusu, lokalizacji i stanu technicznego sprzętu oraz aktualizację zajętości.
+Odrzucenie zwrotu nie kończy wypożyczenia ani nie zwalnia sprzętu do ponownego wydania.
+Zamknięcie sprawy zaginięcia musi pozostawić egzemplarz niedostępny, nawet jeżeli wypożyczenie zostanie rozliczone administracyjnie.
+
+### 5.5. Opóźniony zwrot
+
+Koniec planowanego przedziału nie oznacza fizycznego odzyskania sprzętu.
+Przed wydaniem system sprawdza również brak niezakończonego wcześniejszego wydania. Opóźnienie może uniemożliwić realizację kolejnej, poprawnie zapisanej rezerwacji i wymaga interwencji pracownika.
+Ograniczenie przedziałów zapobiega konfliktom planu, ale nie gwarantuje terminowego zwrotu przez klienta. Szczegółowa polityka obsługi opóźnień wymaga osobnej specyfikacji.
+
+### 5.6. Poziom izolacji i ponowienia
+
+Domyślnie stosujemy poziom `READ COMMITTED` wraz z opisanymi ograniczeniami i blokadami. Sam poziom izolacji nie zapewnia realizacji wszystkich reguł.
+Transakcje powinny być krótkie. Wywołania bramki płatności i wysyłka e-mail nie mogą odbywać się podczas utrzymywania blokad bazodanowych.
+Zakleszczenia i przejściowe błędy transakcji mogą podlegać ograniczonym ponowieniom. Rzeczywisty konflikt terminu wymaga odpowiedzi biznesowej, a nie bezwarunkowego ponawiania.
+
+## 6. Spójność rozliczeń
+
+Kwoty przechowujemy jako `numeric` o ustalonej precyzji i skali, nigdy jako typy zmiennoprzecinkowe. Każda kwota ma określoną walutę.
+
+Dla kaucji obowiązują ograniczenia:
+
+- kwoty pobrana, zwrócona i zatrzymana są nieujemne;
+- przed rozliczeniem suma kwot zwróconej i zatrzymanej nie przekracza kwoty pobranej;
+- po rozliczeniu suma kwot zwróconej i zatrzymanej jest równa kwocie pobranej;
+- status rozliczenia odpowiada zapisanym kwotom.
+
+Uszkodzenie pozwala na częściowe potrącenie z podaniem uzasadnienia. Zniszczenie lub zaginięcie oznacza zatrzymanie całości zgodnie z regułami domenowymi.
+
+Powiązane zapisy kaucji i decyzji pracownika są wykonywane transakcyjnie. Zewnętrzny zwrot elektroniczny ma własny status: zlecenie zwrotu nie jest potwierdzeniem przekazania środków klientowi.
+
+## 7. Integracje i idempotencja
+
+Transakcja PostgreSQL nie obejmuje atomowo bramki płatności ani RabbitMQ.
+
+Dlatego:
+
+- identyfikatory zdarzeń bramki płatności mają ograniczenie unikalności w obrębie dostawcy;
+- ponowne otrzymanie tego samego webhooka nie powoduje ponownego księgowania;
+- operacje finansowe wykorzystują stabilne klucze idempotencji, jeżeli dostawca je obsługuje;
+- powiadomienie jest zlecane dopiero w związku ze skutecznie zatwierdzoną zmianą;
+- wymagany poziom niezawodności publikowania zadań należy określić osobno.
+
+Jeżeli wymagana będzie gwarancja zachowania zadania po zatwierdzeniu transakcji mimo awarii procesu, należy wdrożyć mechanizm taki jak transactional outbox. Samo wysłanie wiadomości po `COMMIT` nie zapewnia tej gwarancji.
+
+## 8. Rozważane alternatywy
+
+| Alternatywa | Ocena |
+|---|---|
+| MySQL / MariaDB | Mogą realizować wymagania, ale ochrona przed nakładającymi się przedziałami wymagałaby innego mechanizmu niż wybrane ograniczenie wykluczające PostgreSQL. |
+| MongoDB | Obsługuje transakcje, jednak relacyjny charakter domeny oraz wymagane ograniczenia przemawiają za bazą relacyjną. |
+| Sprawdzanie dostępności wyłącznie w API | Odrzucone: niezabezpieczony schemat „odczytaj, potem zapisz” dopuszcza konflikt współbieżnych żądań. |
+| Blokady wyłącznie w pamięci API | Odrzucone: nie zapewniają koordynacji między wieloma instancjami aplikacji ani trwałej ochrony po restarcie. |
+| Wyłącznie izolacja SERIALIZABLE | Możliwa przy poprawnie zaprojektowanych transakcjach i ponowieniach, ale nie zastępuje czytelnych ograniczeń integralności. Nie jest domyślnym wyborem. |
+
+## 9. Konsekwencje
+
+### Korzyści
+
+- Ochrona przed nakładaniem przydziałów działa na poziomie bazy danych.
+- Powiązane zmiany mogą być zatwierdzane atomowo.
+- Model relacyjny odpowiada zależnościom domenowym.
+- Ograniczenia ograniczają skutki błędów w warstwie aplikacyjnej.
+
+### Koszty i ograniczenia
+
+- Wykorzystanie `tstzrange`, GiST i `btree_gist` zwiększa zależność od PostgreSQL.
+- Warstwa ORM może wymagać migracji z własnym SQL.
+- Blokady mogą powodować oczekiwanie i zakleszczenia, dlatego wymagają monitorowania i spójnej kolejności pobierania.
+- Zmiany polityki dostępności wymagają aktualizacji modelu przydziałów i testów.
+- Gwarancje bazy nie eliminują problemów operacyjnych, takich jak opóźniony zwrot lub awaria integracji.
+
+## 10. Weryfikacja
+
+Testy integracyjne należy wykonywać na PostgreSQL z wymaganymi rozszerzeniami, a nie wyłącznie na bazie zastępczej.
+
+Wymagane scenariusze obejmują:
+
+- równoczesną akceptację dwóch rezerwacji tego samego egzemplarza na nakładające się terminy — sukces dokładnie jednej;
+- konflikt rezerwacji z wypożyczeniem bez rezerwacji;
+- brak konfliktu dla przedziałów stykających się granicami;
+- niezależne rezerwowanie różnych egzemplarzy;
+- realizację rezerwacji bez utworzenia podwójnego przydziału;
+- wycofanie wszystkich zmian po błędzie transakcji;
+- brak zwolnienia sprzętu po odrzuceniu zwrotu;
+- blokadę kolejnego wydania przy opóźnionym zwrocie;
+- aktualizację lokalizacji po zwrocie w innym oddziale;
+- poprawne rozliczenie wszystkich wariantów kaucji;
+- odrzucenie niedozwolonych kwot i powiązań;
+- bezpieczną obsługę powtórzonego webhooka;
+- poprawną interpretację terminów przy zmianie czasu lokalnego.
+
+## 11. Warunki ponownego rozpatrzenia
+
+Decyzja wymaga przeglądu, jeżeli:
+
+- hosting nie udostępnia wymaganych funkcji PostgreSQL;
+- zmieni się polityka blokowania terminów przez rezerwacje oczekujące;
+- rezerwacje będą dotyczyć puli ilościowej zamiast konkretnych egzemplarzy;
+- pojawi się wymaganie wieloregionowego zapisu danych;
+- pomiary wykażą nieakceptowalną konkurencję o blokady lub wydajność zapytań.
+
+## 12. Powiązane dokumenty
+
+- [ADR-001: Styl architektury](ADR-001-styl-architektury.md).
+- [ADR-003: Uwierzytelnianie](ADR-003-uwierzytelnianie.md) — dokument planowany.
+- README — diagram kontenerów C4 i stos technologiczny.
+- Diagram klas domenowych.
+
+Przed zatwierdzeniem ADR należy potwierdzić politykę rezerwacji oczekujących, dokładność terminów, ewentualny bufor przygotowania sprzętu oraz zasady obsługi opóźnień.
