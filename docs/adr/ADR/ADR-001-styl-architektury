@@ -22,9 +22,10 @@ Główne funkcje obejmują:
 - rozliczanie opłat za wypożyczenie i kaucji;
 - wysyłanie wiadomości weryfikacyjnych i powiadomień o rezerwacjach.
 
-Reguły dotyczące dostępności, rezerwacji, wypożyczeń i rozliczeń są ze sobą powiązane. Ich realizacja wymaga spójnych operacji na danych, w szczególności ochrony przed równoczesnym zarezerwowaniem tego samego egzemplarza w nakładających się terminach.
+Reguły dotyczące dostępności, rezerwacji, wypożyczeń i rozliczeń są ze sobą powiązane. 
+Ich realizacja wymaga spójnych operacji na danych, w szczególności ochrony przed równoczesnym zarezerwowaniem tego samego egzemplarza w nakładających się terminach.
 
-Nie określono jeszcze docelowego ruchu, wymagań niezależnego skalowania poszczególnych obszarów ani liczby zespołów rozwijających aplikację. Na tym etapie nie ma potwierdzonego uzasadnienia dla wdrażania logiki biznesowej jako mikroserwisów.
+Nie określono jeszcze docelowego ruchu, wymagań niezależnego skalowania poszczególnych obszarów. 
 
 ## 2. Czynniki wpływające na decyzję
 
@@ -40,7 +41,8 @@ Decyzja uwzględnia następujące potrzeby jakościowe i ograniczenia:
 | Koszt rozwoju | Wspólny język programowania dla frontendu, API i usługi powiadomień. |
 | Możliwość rozwoju | Zachowanie granic modułów ułatwiających ewentualne późniejsze wydzielenie usług. |
 
-Identyfikatory NFR zostaną dodane po zatwierdzeniu katalogu wymagań niefunkcjonalnych. Powyższe potrzeby nie zastępują mierzalnych kryteriów akceptacji.
+Identyfikatory NFR (Non-Functional Requirements). Opisują one, jak dobrze i w jakich warunkach system ma działać - zostaną dodane po zatwierdzeniu katalogu wymagań niefunkcjonalnych. 
+Powyższe potrzeby nie zastępują mierzalnych kryteriów akceptacji.
 
 ## 3. Decyzja
 
@@ -53,7 +55,8 @@ Wybrany stos:
 - **Styl backendu:** jedna aplikacja wdrożeniowa, podzielona na moduły biznesowe.
 - **Komunikacja frontendu z API:** REST, JSON i HTTPS; kontrakt opisany w OpenAPI 3.
 
-API jest jedynym punktem dostępu aplikacji webowej do danych i operacji biznesowych. Frontend nie łączy się bezpośrednio z bazą danych, kolejką ani usługą e-mail.
+API jest jedynym punktem dostępu aplikacji webowej do danych i operacji biznesowych. 
+Frontend nie łączy się bezpośrednio z bazą danych, kolejką ani usługą e-mail.
 
 Wybór PostgreSQL oraz mechanizmu uwierzytelniania jest opisany w odrębnych decyzjach ADR-002 i ADR-003.
 
@@ -96,16 +99,15 @@ W szczególności API odpowiada za:
 - rozdzielenie rozliczenia kaucji od opłaty za wypożyczenie;
 - obsługę wydania i zwrotu sprzętu w różnych oddziałach.
 
-Sama architektura modularnego monolitu nie gwarantuje spójności. Wymaga ona odpowiednich transakcji, ograniczeń bazodanowych, kontroli współbieżności i testów opisanych szczegółowo w ADR-002 oraz projekcie implementacji.
+Sama architektura modularnego monolitu nie gwarantuje spójności. 
+Wymaga ona odpowiednich transakcji, ograniczeń bazodanowych, kontroli współbieżności i testów opisanych szczegółowo w ADR-002 oraz projekcie implementacji.
 
 ### 3.4. Zadania asynchroniczne i integracje
 
 Zgodnie z diagramem kontenerów wysyłka e-mail jest realizowana przez osobną usługę powiadomień w Node.js + TypeScript, pobierającą zadania z RabbitMQ.
-
 Usługa ta wykonuje zadania pomocnicze i nie przejmuje odpowiedzialności za rezerwacje, wypożyczenia ani rozliczenia. Jej osobne uruchamianie nie zmienia przyjętego stylu głównego backendu.
-
-API integruje się bezpośrednio z bramką płatności i odbiera statusy transakcji przez webhooki. Transakcja bazodanowa nie obejmuje atomowo zewnętrznej bramki ani kolejki. Projekt implementacji musi uwzględnić ponowienia, idempotencję i możliwość przejściowej niedostępności integracji.
-
+API integruje się bezpośrednio z bramką płatności i odbiera statusy transakcji przez webhooki. Transakcja bazodanowa nie obejmuje atomowo zewnętrznej bramki ani kolejki. 
+Projekt implementacji musi uwzględnić ponowienia, idempotencję i możliwość przejściowej niedostępności integracji.
 Dobór mechanizmu niezawodnego publikowania zadań, np. wzorca transactional outbox, wymaga osobnej decyzji.
 
 ## 4. Rozważane alternatywy
@@ -147,8 +149,9 @@ Rozważane alternatywy technologiczne obejmują:
 - frontend Angular lub Vue z TypeScript;
 - backend Spring Boot, ASP.NET Core lub FastAPI.
 
-Każda z tych technologii może zrealizować wymagania systemu. React i NestJS wybrano jako propozycję ze względu na wspólny język TypeScript oraz modułową organizację backendu. Nie przeprowadzono porównawczych testów wydajnościowych; decyzja nie oznacza przewagi wydajnościowej wybranego stosu.
-
+Każda z tych technologii może zrealizować wymagania systemu. 
+React i NestJS wybrano jako propozycję ze względu na wspólny język TypeScript oraz modułową organizację backendu. 
+Nie przeprowadzono porównawczych testów wydajnościowych; decyzja nie oznacza przewagi wydajnościowej wybranego stosu.
 Przed zatwierdzeniem należy potwierdzić zgodność wyboru z kompetencjami zespołu.
 
 ## 5. Konsekwencje
@@ -180,7 +183,6 @@ Zgodność implementacji z decyzją będzie sprawdzana przez:
 - testy integracyjne operacji bazodanowych i współpracy modułów;
 - testy współbieżnych prób rezerwacji tego samego egzemplarza;
 - testy scenariuszy kaucji: zwrot całości, częściowe potrącenie i pełne zatrzymanie;
-- testy zwrotu w innym oddziale;
 - testy uprawnień klienta i pracownika;
 - testy odporności integracji na ponowne dostarczenie zadania lub webhooka;
 - utrzymywanie dokumentacji OpenAPI zgodnej z działającym API.
@@ -190,7 +192,6 @@ Zgodność implementacji z decyzją będzie sprawdzana przez:
 Decyzję należy ponownie przeanalizować, jeżeli:
 
 - pomiary wykażą potrzebę niezależnego skalowania konkretnego obszaru;
-- niezależne zespoły będą wymagały oddzielnych cykli wdrożeniowych;
 - pojawią się wymagania silniejszej izolacji awarii lub danych;
 - monolit będzie powodował mierzalne problemy z wdrażaniem albo utrzymaniem mimo zachowania granic modułów;
 - wymagania SEO, renderowania lub kompetencje zespołu uzasadnią zmianę technologii frontendu lub backendu.
