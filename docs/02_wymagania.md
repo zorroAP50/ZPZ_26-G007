@@ -92,3 +92,11 @@ Identyfikatory dla diagramów opracowywanych na etapie `v0.5`:
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 
+
+| Robocze ID | Obszar | Kryterium | Jak sprawdzić |
+|---|---|---|---|
+| NFR-01 | Wydajność | 95% odpowiedzi na sprawdzenie dostępności sprzętu w oddziale w czasie do 2 s przy 30 jednoczesnych użytkownikach. | Test obciążeniowy przez 10 minut na środowisku testowym z 1000 egzemplarzy sprzętu. |
+| NFR-02 | Niezawodność | Po awarii bazy danych można wznowić obsługę w ciągu 60 minut. Odtworzone dane mogą być opóźnione o maksymalnie 15 minut względem chwili awarii. | Symulacja awarii na środowisku testowym. Zmierzyć czas do wznowienia obsługi i sprawdzić znaczniki czasu ostatnich odtworzonych rezerwacji i rozliczeń. |
+| NFR-03 | Zdolność do interakcji | Co najmniej 4 z 5 osób, które wcześniej nie korzystały z systemu, zarezerwują sprzęt w ciągu 3 minut bez podpowiedzi. | Obserwacja pięciu sesji na prototypie z tym samym zadaniem i danymi startowymi. |
+| NFR-04 | Kompatybilność | Scenariusze sprawdzenia dostępności, rezerwacji, wydania i zwrotu przechodzą w Chrome i Firefox w wersjach zapisanych w planie testów. | Uruchomić te same cztery scenariusze na obu przeglądarkach i zapisać wyniki. |
+
