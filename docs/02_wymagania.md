@@ -100,4 +100,3 @@ Identyfikatory dla diagramów opracowywanych na etapie `v0.5`:
 | NFR-03 | Zdolność do interakcji | Co najmniej 4 z 5 osób, które wcześniej nie korzystały z systemu, zarezerwują sprzęt w ciągu 3 minut bez podpowiedzi. | Obserwacja pięciu sesji na prototypie z tym samym zadaniem i danymi startowymi. |
 | NFR-04 | Kompatybilność | Scenariusze sprawdzenia dostępności, rezerwacji, wydania i zwrotu przechodzą w Chrome i Firefox w wersjach zapisanych w planie testów. | Uruchomić te same cztery scenariusze na obu przeglądarkach i zapisać wyniki. |
 
-Do opracowania na etapie `v0.5`.
