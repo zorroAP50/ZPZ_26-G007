@@ -92,4 +92,3 @@ Identyfikatory dla diagramów opracowywanych na etapie `v0.5`:
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 
-Do opracowania na etapie `v0.5`.
