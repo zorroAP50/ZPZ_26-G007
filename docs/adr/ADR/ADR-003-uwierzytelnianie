@@ -1,0 +1,254 @@
+# ADR-003: Uwierzytelnianie sesyjne i kontrola dostępu
+
+- **Status:** proponowana
+- **Data:** do uzupełnienia przy zatwierdzeniu
+- **Zakres:** logowanie, sesje użytkowników, weryfikacja kont i autoryzacja operacji
+- **Powiązane decyzje:** ADR-001 — styl architektury; ADR-002 — baza danych
+
+## 1. Kontekst
+
+System wypożyczania sprzętu budowlanego udostępnia osobną aplikację webową SPA oraz API zorganizowane jako modularny monolit.
+
+Z systemu korzystają dwie podstawowe role:
+
+- **KLIENT** — zarządza własnymi rezerwacjami, wypożyczeniami i rozliczeniami;
+- **PRACOWNIK** — obsługuje rezerwacje, wydania, zwroty, incydenty i kaucje.
+
+System przetwarza dane osobowe oraz umożliwia wykonywanie operacji wpływających na dostępność sprzętu i rozliczenia finansowe. Wymaga zatem identyfikacji użytkowników i sprawdzania ich uprawnień po stronie API.
+
+Należy rozróżnić:
+
+- **uwierzytelnianie** — ustalenie, kto wykonuje żądanie;
+- **autoryzację** — sprawdzenie, czy ta osoba może wykonać daną operację;
+- **weryfikację adresu e-mail** — potwierdzenie dostępu do wskazanej skrzynki, a nie tożsamości osoby.
+
+Nie określono wymagań dotyczących logowania społecznościowego, wspólnego logowania do wielu aplikacji ani integracji z firmowym dostawcą tożsamości.
+
+## 2. Czynniki wpływające na decyzję
+
+| Potrzeba | Znaczenie dla rozwiązania |
+|---|---|
+| Bezpieczeństwo kont | Bezpieczne przechowywanie haseł i ochrona identyfikatorów sesji. |
+| Kontrola dostępu | Rozdzielenie operacji klienta i pracownika oraz ochrona danych innych klientów. |
+| Unieważnianie dostępu | Możliwość wylogowania użytkownika i odebrania aktywnych sesji. |
+| Prostota architektury | Wykorzystanie istniejącego API i PostgreSQL bez dodatkowego serwera tożsamości. |
+| Odporność na nadużycia | Ograniczenie prób logowania i ochrona operacji przed CSRF. |
+| Testowalność | Możliwość automatycznego sprawdzania uprawnień, wygasania sesji i tokenów. |
+
+Identyfikatory NFR zostaną dodane po zatwierdzeniu katalogu wymagań niefunkcjonalnych.
+
+## 3. Decyzja
+
+Przyjmujemy **uwierzytelnianie oparte na sesjach przechowywanych po stronie serwera w PostgreSQL**.
+
+Przeglądarka otrzymuje wyłącznie nieprzewidywalny identyfikator sesji w ciasteczku. Dane użytkownika i uprawnienia nie są traktowane jako wiarygodne na podstawie wartości przesłanych przez frontend.
+
+Hasła są haszowane przy użyciu **Argon2id**. Autoryzacja łączy kontrolę roli z kontrolą dostępu do konkretnego zasobu.
+
+Mechanizmy bezpieczeństwa implementujemy przy użyciu utrzymywanych bibliotek zgodnych z NestJS i wybranym adapterem HTTP. Nie tworzymy własnych algorytmów kryptograficznych ani własnego protokołu sesyjnego.
+
+### 3.1. Rejestracja i weryfikacja adresu e-mail
+
+- Publiczna rejestracja tworzy wyłącznie konto z rolą KLIENT.
+- Konto początkowo ma niezweryfikowany adres e-mail.
+- System wysyła wiadomość z jednorazowym, ograniczonym czasowo tokenem weryfikacyjnym.
+- Token jest generowany przy użyciu kryptograficznie bezpiecznego generatora, a w bazie przechowywany jest jego skrót.
+- Wykorzystanie tokenu i oznaczenie adresu jako zweryfikowanego następują atomowo.
+- Utworzenie rezerwacji i rozpoczęcie wypożyczenia wymagają zweryfikowanego konta.
+- Samo potwierdzenie adresu e-mail nie nadaje roli pracownika ani dodatkowych uprawnień.
+
+Konta pracowników są tworzone lub aktywowane w kontrolowanym procesie administracyjnym. Publiczne API nie pozwala samodzielnie nadać sobie roli PRACOWNIK.
+
+### 3.2. Przechowywanie haseł
+
+- Hasła nie są zapisywane ani logowane w postaci jawnej.
+- Do haszowania stosujemy Argon2id z indywidualną solą obsługiwaną przez bibliotekę.
+- Parametry kosztu są dobierane na podstawie aktualnych zaleceń bezpieczeństwa i pomiarów na środowisku docelowym.
+- Parametry są przechowywane razem z haszem w standardowym formacie biblioteki.
+- Po poprawnym logowaniu hasz może być aktualizowany, jeżeli wymaga dostosowania do nowych parametrów.
+- Walidacja haseł umożliwia używanie długich fraz i nie polega wyłącznie na obowiązkowym zestawie znaków specjalnych.
+
+Dokładne limity długości i parametry Argon2id muszą zostać zatwierdzone przed wdrożeniem produkcyjnym.
+
+### 3.3. Logowanie i sesje
+
+Po poprawnym logowaniu API tworzy nową sesję i ustawia ciasteczko zawierające jej identyfikator.
+
+Sesja przechowuje co najmniej:
+
+- powiązanie z użytkownikiem;
+- czas utworzenia;
+- czas ostatniej aktywności;
+- termin wygaśnięcia;
+- informację umożliwiającą jej unieważnienie.
+
+Obowiązują następujące zasady:
+
+- identyfikator sesji jest regenerowany po logowaniu oraz zmianie poziomu uprawnień;
+- sesja ma limit bezczynności i maksymalny czas życia;
+- API sprawdza ważność sesji i stan konta przy każdym chronionym żądaniu;
+- wygaśnięcie jest egzekwowane niezależnie od okresowego usuwania starych rekordów;
+- sesje są współdzielone przez instancje API przez PostgreSQL, bez wymagania przypisywania użytkownika do jednej instancji.
+
+Dokładne czasy ważności wymagają zatwierdzenia. Dla kont pracowników można przyjąć bardziej restrykcyjne limity.
+
+### 3.4. Ciasteczko sesyjne i topologia wdrożenia
+
+W środowisku produkcyjnym ciasteczko sesyjne ma atrybuty:
+
+- **HttpOnly** — ogranicza dostęp do identyfikatora sesji z JavaScript;
+- **Secure** — umożliwia wysyłanie ciasteczka wyłącznie przez HTTPS;
+- **SameSite=Lax** — ogranicza część żądań pochodzących z innych witryn.
+
+Preferujemy udostępnienie SPA i API pod tym samym originem, np. interfejs pod `/`, a API pod `/api`, z użyciem reverse proxy. Nie zmienia to ich odrębności jako aplikacji.
+
+Jeżeli frontend i API będą miały różne originy, konfiguracja musi obejmować jawną listę dozwolonych originów, obsługę poświadczeń i odpowiednie ustawienia ciasteczek. Nie dopuszczamy dowolnego originu przy żądaniach z poświadczeniami.
+
+Identyfikator sesji nie jest przechowywany w localStorage ani sessionStorage.
+
+### 3.5. Ochrona CSRF
+
+Ponieważ przeglądarka automatycznie dołącza ciasteczko sesyjne, operacje zmieniające stan wymagają ochrony przed CSRF.
+
+Stosujemy sprawdzony mechanizm tokenu CSRF powiązanego z sesją. SPA przesyła token w dedykowanym nagłówku. Dodatkowo weryfikujemy pochodzenie żądań tam, gdzie jest to właściwe.
+
+Żądania GET nie mogą wykonywać operacji zmieniających stan biznesowy.
+
+Atrybut SameSite i konfiguracja CORS stanowią dodatkowe zabezpieczenia, ale nie zastępują pełnej ochrony CSRF.
+
+### 3.6. Autoryzacja operacji
+
+Uprawnienia są sprawdzane w API niezależnie od tego, jakie przyciski pokazuje frontend.
+
+| Operacja | Wymagany dostęp |
+|---|---|
+| Utworzenie rezerwacji | Zweryfikowane konto klienta. |
+| Podgląd rezerwacji, wypożyczeń i rozliczeń klienta | Właściciel danych lub uprawniony pracownik. |
+| Zgłoszenie zwrotu przez klienta | Właściciel wypożyczenia. |
+| Akceptacja lub odrzucenie rezerwacji | Pracownik. |
+| Rejestracja wydania i rozpatrzenie zwrotu | Pracownik. |
+| Zgłoszenie incydentu i rozliczenie kaucji | Pracownik. |
+
+Sama rola nie wystarcza do uzyskania dostępu do dowolnego zasobu. API sprawdza również właściciela danych i warunki biznesowe operacji.
+
+Przyjmujemy zasadę domyślnej odmowy dostępu. Ewentualne ograniczenie pracownika do wybranych oddziałów wymaga doprecyzowania wymagań i modelu uprawnień.
+
+### 3.7. Wylogowanie i unieważnianie sesji
+
+- Wylogowanie unieważnia sesję po stronie serwera i usuwa ciasteczko.
+- Zablokowanie konta uniemożliwia dalsze korzystanie z aktywnych sesji.
+- Reset hasła unieważnia dotychczasowe sesje.
+- Zmiana roli wymaga unieważnienia sesji albo skutecznego odświeżenia uprawnień przed kolejną chronioną operacją.
+
+Usunięcie ciasteczka bez unieważnienia sesji w bazie nie jest wystarczającą realizacją wylogowania.
+
+### 3.8. Odzyskiwanie dostępu
+
+Reset hasła wykorzystuje jednorazowy token o ograniczonym czasie ważności. W bazie przechowujemy jego skrót.
+
+Zmiana hasła i oznaczenie tokenu jako wykorzystanego są atomowe. Ponowne użycie tokenu jest odrzucane.
+
+Odpowiedź na prośbę o reset nie ujawnia, czy wskazany adres e-mail istnieje w systemie. Tokeny nie mogą trafiać do logów aplikacji, narzędzi analitycznych ani logów adresów żądań.
+
+### 3.9. Ochrona przed nadużyciami i audyt
+
+Ograniczamy częstotliwość:
+
+- prób logowania;
+- rejestracji kont;
+- żądań resetu hasła;
+- ponownego wysyłania wiadomości weryfikacyjnych.
+
+Limity uwzględniają co najmniej konto i źródło żądania. Przy wielu instancjach API muszą działać wspólnie, a nie wyłącznie w pamięci pojedynczego procesu.
+
+Komunikat błędnego logowania nie rozróżnia nieistniejącego konta od niepoprawnego hasła.
+
+Rejestrujemy zdarzenia bezpieczeństwa i istotne operacje pracownicze, w szczególności zmiany uprawnień oraz decyzje dotyczące kaucji. Logi nie zawierają haseł, identyfikatorów sesji ani tokenów resetu i weryfikacji.
+
+Zakres danych w logach, dostęp do nich i okres przechowywania wymagają ustalenia zgodnie z zasadą minimalizacji danych.
+
+### 3.10. Integracje zewnętrzne
+
+Webhooki bramki płatności nie korzystają z sesji przeglądarkowej. Ich autentyczność jest sprawdzana zgodnie z dokumentacją dostawcy, z użyciem utrzymywanego SDK lub zalecanego mechanizmu weryfikacji.
+
+Wyłączenie ochrony CSRF dla dedykowanego endpointu webhooka nie zwalnia go z weryfikacji autentyczności i obsługi powtórzeń.
+
+Wysyłka wiadomości weryfikacyjnych i resetujących korzysta z usługi powiadomień. Niezawodność przekazania zadania między bazą a kolejką wymaga mechanizmu określonego w osobnej decyzji.
+
+## 4. Rozważane alternatywy
+
+| Alternatywa | Zalety | Powód niewybrania na obecnym etapie |
+|---|---|---|
+| JWT jako podstawowy mechanizm sesji SPA | Możliwość lokalnej weryfikacji tokenu przez wiele usług. | Brak potwierdzonej potrzeby; natychmiastowe unieważnianie i aktualizacja uprawnień wymagają dodatkowych mechanizmów. |
+| Zewnętrzny dostawca tożsamości przez OpenID Connect | Możliwość uzyskania SSO, MFA i gotowych procesów zarządzania kontami. | Dodatkowa integracja, zależność od dostawcy i wymagania organizacyjne; do ponownego rozważenia przy potwierdzeniu potrzeb. |
+| Samodzielnie utrzymywany Keycloak | Centralne zarządzanie tożsamością i szerokie możliwości integracji. | Dodatkowy system do wdrożenia, aktualizacji i monitorowania. |
+| Sesje wyłącznie w pamięci API | Proste uruchomienie lokalne. | Utrata sesji po restarcie i brak spójnego magazynu między instancjami. |
+
+## 5. Konsekwencje
+
+### Korzyści
+
+- Możliwość centralnego unieważnienia sesji.
+- Brak konieczności przechowywania tokenów uwierzytelniających w magazynach dostępnych dla JavaScript.
+- Wykorzystanie istniejącego PostgreSQL.
+- Jasne rozdzielenie uwierzytelniania, weryfikacji e-mail i autoryzacji.
+- Możliwość działania wielu instancji API ze wspólnym magazynem sesji.
+
+### Koszty i ograniczenia
+
+- Chronione żądania wymagają obsługi sesji po stronie serwera.
+- Magazyn sesji zwiększa obciążenie i znaczenie dostępności PostgreSQL.
+- Konieczne są ochrona CSRF i poprawna konfiguracja ciasteczek oraz reverse proxy.
+- System przejmuje odpowiedzialność za bezpieczną obsługę haseł i odzyskiwania dostępu.
+- HttpOnly nie eliminuje skutków XSS — nadal wymagane są bezpieczne renderowanie danych i odpowiednia polityka bezpieczeństwa treści.
+- MFA nie jest objęte tą decyzją. Przed uruchomieniem produkcyjnym należy ocenić potrzebę jego wymagania dla pracowników, szczególnie wykonujących operacje finansowe.
+
+## 6. Weryfikacja realizacji decyzji
+
+Testy obejmują co najmniej:
+
+- rejestrację wyłącznie z rolą KLIENT;
+- brak możliwości samodzielnego nadania roli PRACOWNIK;
+- jednorazowość i wygasanie tokenów weryfikacji i resetu hasła;
+- regenerację identyfikatora sesji po logowaniu;
+- poprawne ustawienie atrybutów ciasteczka;
+- wygaśnięcie sesji po bezczynności i po maksymalnym czasie życia;
+- nieskuteczność sesji po wylogowaniu, resecie hasła i blokadzie konta;
+- odrzucanie żądań zmieniających stan bez poprawnej ochrony CSRF;
+- brak dostępu klienta do danych innego klienta;
+- brak dostępu klienta do operacji pracowniczych;
+- aktualizację dostępu po zmianie roli;
+- działanie limitów prób przy wielu instancjach API;
+- brak sekretów w logach;
+- niezależne uwierzytelnianie webhooków bramki płatności.
+
+## 7. Warunki ponownego rozpatrzenia
+
+Decyzję należy ponownie przeanalizować, jeżeli pojawi się potrzeba:
+
+- firmowego SSO lub integracji z katalogiem pracowników;
+- obowiązkowego MFA;
+- logowania społecznościowego;
+- udostępnienia API zewnętrznym partnerom lub aplikacjom mobilnym;
+- bardziej szczegółowych uprawnień, np. zależnych od oddziału lub limitu kwotowego;
+- zmiany magazynu sesji z powodu potwierdzonych problemów wydajnościowych;
+- rozdzielenia systemu na niezależne usługi wymagające wspólnej tożsamości.
+
+## 8. Kwestie do zatwierdzenia
+
+Przed wdrożeniem produkcyjnym należy określić:
+
+- limit bezczynności i maksymalny czas życia sesji;
+- czas ważności tokenów weryfikacji i resetu;
+- politykę haseł i parametry Argon2id;
+- limity prób i sposób ich współdzielenia między instancjami;
+- proces tworzenia kont pracowników i nadawania ról;
+- potrzebę MFA oraz ponownego uwierzytelniania przy operacjach wrażliwych;
+- docelową konfigurację originów, ciasteczek i reverse proxy;
+- okres przechowywania sesji i logów audytowych.
+
+## 9. Powiązane dokumenty
+
+- [ADR-001: Styl architektury](ADR-001-styl-architektury.md).
+- [ADR-002: Baza danych i spójność rezerwacji](ADR-002-baza-danych.md).
+- README — diagram kontenerów C4 i stos technologiczny.

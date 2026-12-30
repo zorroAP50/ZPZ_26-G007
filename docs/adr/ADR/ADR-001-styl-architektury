@@ -1,0 +1,206 @@
+# ADR-001: Modularny monolit i stos TypeScript
+
+- **Status:** proponowana
+- **Data:** do uzupełnienia przy zatwierdzeniu
+- **Zakres:** styl architektury aplikacji oraz technologie frontendu i backendu
+- **Powiązane decyzje:** ADR-002 — baza danych; ADR-003 — uwierzytelnianie
+
+## 1. Kontekst
+
+Projektowany system obsługuje wypożyczanie sprzętu budowlanego w wielu oddziałach firmy. Korzystają z niego klienci i pracownicy obsługi.
+
+Główne funkcje obejmują:
+
+- zakładanie i weryfikację kont;
+- przeglądanie katalogu oraz sprawdzanie dostępności sprzętu w wybranym terminie;
+- rezerwację sprzętu i akceptowanie lub odrzucanie rezerwacji przez pracownika;
+- wypożyczenie sprzętu z rezerwacją lub bez wcześniejszej rezerwacji;
+- pobieranie kaucji przy wydaniu sprzętu;
+- przyjmowanie lub odrzucanie zwrotów;
+- zwrot sprzętu w innym oddziale niż oddział wydania;
+- rejestrowanie uszkodzenia, zniszczenia lub zaginięcia sprzętu;
+- rozliczanie opłat za wypożyczenie i kaucji;
+- wysyłanie wiadomości weryfikacyjnych i powiadomień o rezerwacjach.
+
+Reguły dotyczące dostępności, rezerwacji, wypożyczeń i rozliczeń są ze sobą powiązane. 
+Ich realizacja wymaga spójnych operacji na danych, w szczególności ochrony przed równoczesnym zarezerwowaniem tego samego egzemplarza w nakładających się terminach.
+
+Nie określono jeszcze docelowego ruchu, wymagań niezależnego skalowania poszczególnych obszarów. 
+
+## 2. Czynniki wpływające na decyzję
+
+Decyzja uwzględnia następujące potrzeby jakościowe i ograniczenia:
+
+| Potrzeba | Znaczenie dla architektury |
+|---|---|
+| Utrzymywalność | Czytelny podział odpowiedzialności i możliwość rozwijania poszczególnych obszarów bez niekontrolowanych zależności. |
+| Spójność danych | Możliwość atomowego wykonywania powiązanych zmian w ramach lokalnej bazy danych. |
+| Prostota wdrożenia | Ograniczenie liczby niezależnie wdrażanych usług realizujących logikę biznesową. |
+| Testowalność | Możliwość testowania reguł domenowych, współpracy modułów i pełnych scenariuszy użytkownika. |
+| Bezpieczeństwo | Egzekwowanie uprawnień oraz walidacji operacji po stronie API. |
+| Koszt rozwoju | Wspólny język programowania dla frontendu, API i usługi powiadomień. |
+| Możliwość rozwoju | Zachowanie granic modułów ułatwiających ewentualne późniejsze wydzielenie usług. |
+
+Identyfikatory NFR (Non-Functional Requirements). Opisują one, jak dobrze i w jakich warunkach system ma działać - zostaną dodane po zatwierdzeniu katalogu wymagań niefunkcjonalnych. 
+Powyższe potrzeby nie zastępują mierzalnych kryteriów akceptacji.
+
+## 3. Decyzja
+
+Przyjmujemy jako proponowany kierunek architekturę **modularnego monolitu** dla backendu oraz osobną aplikację webową typu SPA.
+
+Wybrany stos:
+
+- **Frontend:** React + TypeScript.
+- **Backend / API:** NestJS + TypeScript na Node.js.
+- **Styl backendu:** jedna aplikacja wdrożeniowa, podzielona na moduły biznesowe.
+- **Komunikacja frontendu z API:** REST, JSON i HTTPS; kontrakt opisany w OpenAPI 3.
+
+API jest jedynym punktem dostępu aplikacji webowej do danych i operacji biznesowych. 
+Frontend nie łączy się bezpośrednio z bazą danych, kolejką ani usługą e-mail.
+
+Wybór PostgreSQL oraz mechanizmu uwierzytelniania jest opisany w odrębnych decyzjach ADR-002 i ADR-003.
+
+### 3.1. Podział backendu na moduły
+
+| Moduł | Odpowiedzialność |
+|---|---|
+| Konta i uprawnienia | Konta użytkowników, weryfikacja adresu e-mail i kontrola dostępu zgodna z rolami. |
+| Katalog i sprzęt | Modele sprzętu, konkretne egzemplarze oraz ich stan techniczny. |
+| Oddziały | Dane oddziałów oraz lokalizacja sprzętu. |
+| Dostępność | Ocena dostępności egzemplarzy na podstawie rezerwacji, wypożyczeń i stanu technicznego. |
+| Rezerwacje | Tworzenie, rozpatrywanie i realizacja rezerwacji. |
+| Wypożyczenia i zwroty | Wydawanie sprzętu, obsługa zgłoszeń zwrotu i zwroty między oddziałami. |
+| Incydenty | Rejestrowanie uszkodzeń, zniszczeń i zaginięć sprzętu. |
+| Rozliczenia | Należności za wypożyczenie, pobieranie i rozliczanie kaucji oraz integracja płatnicza. |
+| Powiadomienia | Przygotowanie i zlecanie wysyłki wiadomości weryfikacyjnych oraz powiadomień o rezerwacjach. |
+
+Podział jest logiczny i nie oznacza osobnych procesów, baz danych ani mikroserwisów dla każdego modułu.
+
+### 3.2. Zasady granic modułów
+
+- Każdy moduł udostępnia jawny interfejs operacji dla pozostałych modułów.
+- Moduły nie modyfikują bezpośrednio danych należących do innych modułów z pominięciem ich interfejsów.
+- Zależności między modułami powinny być jawne i pozbawione cykli.
+- Operacje obejmujące kilka modułów są koordynowane w warstwie aplikacyjnej, z jawną granicą transakcji, jeżeli wymagają atomowości.
+- Kontrolery API odpowiadają za obsługę żądań, a nie za przechowywanie reguł biznesowych.
+- Współdzielone biblioteki powinny zawierać przede wszystkim elementy techniczne i kontrakty, a nie zastępować granic domenowych.
+
+### 3.3. Reguły biznesowe i spójność
+
+Backend pozostaje źródłem prawdy dla reguł biznesowych. Walidacja w interfejsie użytkownika ma charakter pomocniczy.
+
+W szczególności API odpowiada za:
+
+- sprawdzenie uprawnień do operacji pracowniczych;
+- zapobieganie konfliktującym rezerwacjom i wydaniom sprzętu;
+- kontrolę dozwolonych zmian statusów rezerwacji, wypożyczeń i zwrotów;
+- poprawne rozliczenie kaucji: zwrot całości, częściowe potrącenie przy uszkodzeniu albo zatrzymanie całości przy zniszczeniu lub zaginięciu;
+- zachowanie zasady, że po rozliczeniu suma kwoty zwróconej i zatrzymanej jest równa kwocie pobranej;
+- rozdzielenie rozliczenia kaucji od opłaty za wypożyczenie;
+- obsługę wydania i zwrotu sprzętu w różnych oddziałach.
+
+Sama architektura modularnego monolitu nie gwarantuje spójności. 
+Wymaga ona odpowiednich transakcji, ograniczeń bazodanowych, kontroli współbieżności i testów opisanych szczegółowo w ADR-002 oraz projekcie implementacji.
+
+### 3.4. Zadania asynchroniczne i integracje
+
+Zgodnie z diagramem kontenerów wysyłka e-mail jest realizowana przez osobną usługę powiadomień w Node.js + TypeScript, pobierającą zadania z RabbitMQ.
+Usługa ta wykonuje zadania pomocnicze i nie przejmuje odpowiedzialności za rezerwacje, wypożyczenia ani rozliczenia. Jej osobne uruchamianie nie zmienia przyjętego stylu głównego backendu.
+API integruje się bezpośrednio z bramką płatności i odbiera statusy transakcji przez webhooki. Transakcja bazodanowa nie obejmuje atomowo zewnętrznej bramki ani kolejki. 
+Projekt implementacji musi uwzględnić ponowienia, idempotencję i możliwość przejściowej niedostępności integracji.
+Dobór mechanizmu niezawodnego publikowania zadań, np. wzorca transactional outbox, wymaga osobnej decyzji.
+
+## 4. Rozważane alternatywy
+
+### 4.1. Mikroserwisy
+
+**Zalety:**
+
+- możliwość niezależnego wdrażania i skalowania obszarów biznesowych;
+- wyraźna separacja odpowiedzialności między zespołami.
+
+**Wady:**
+
+- większa złożoność infrastruktury, monitorowania i diagnostyki;
+- trudniejsze zapewnienie spójności procesów obejmujących wiele usług;
+- konieczność obsługi awarii sieci, wersjonowania kontraktów i przepływów rozproszonych.
+
+**Powód niewybrania:** brak potwierdzonych wymagań uzasadniających tę złożoność na obecnym etapie.
+
+### 4.2. Monolit bez wyraźnych granic modułów
+
+**Zalety:**
+
+- niski początkowy koszt organizacji kodu;
+- proste uruchomienie i wdrożenie.
+
+**Wady:**
+
+- ryzyko silnego sprzężenia obszarów biznesowych;
+- trudniejsze testowanie i rozwijanie reguł rezerwacji oraz rozliczeń;
+- większy koszt późniejszego wydzielania odpowiedzialności.
+
+**Powód niewybrania:** system zawiera kilka wyraźnych obszarów domenowych, które wymagają kontrolowanych granic.
+
+### 4.3. Inny stos aplikacyjny
+
+Rozważane alternatywy technologiczne obejmują:
+
+- frontend Angular lub Vue z TypeScript;
+- backend Spring Boot, ASP.NET Core lub FastAPI.
+
+Każda z tych technologii może zrealizować wymagania systemu. 
+React i NestJS wybrano jako propozycję ze względu na wspólny język TypeScript oraz modułową organizację backendu. 
+Nie przeprowadzono porównawczych testów wydajnościowych; decyzja nie oznacza przewagi wydajnościowej wybranego stosu.
+Przed zatwierdzeniem należy potwierdzić zgodność wyboru z kompetencjami zespołu.
+
+## 5. Konsekwencje
+
+### Korzyści
+
+- Jedno API realizujące logikę biznesową upraszcza wdrożenie i diagnostykę.
+- Lokalne transakcje bazodanowe ułatwiają realizację operacji wymagających spójności.
+- Granice modułów porządkują kod i odpowiedzialność za dane.
+- Wspólny język ogranicza liczbę technologii wymaganych do rozwoju aplikacji.
+- Wybrane moduły można w przyszłości rozważyć jako kandydatów do wydzielenia, jeżeli pojawi się uzasadniona potrzeba.
+
+### Koszty i ograniczenia
+
+- Zmiana jednego modułu wymaga wdrożenia całego API.
+- Moduły biznesowe współdzielą zasoby procesu; problem jednego z nich może wpływać na pozostałe.
+- Skalowanie API odbywa się na poziomie całej aplikacji, a nie pojedynczego modułu.
+- Utrzymanie granic modułów wymaga przeglądów kodu i automatycznej kontroli zależności.
+- TypeScript nie zastępuje walidacji danych otrzymywanych w czasie działania aplikacji.
+- SPA wymaga świadomej obsługi routingu, dostępności interfejsu i stanu użytkownika; wymagania SEO katalogu należy zweryfikować osobno.
+- Kolejka i osobna usługa powiadomień zwiększają liczbę elementów infrastruktury mimo monolitycznego charakteru API.
+
+## 6. Weryfikacja realizacji decyzji
+
+Zgodność implementacji z decyzją będzie sprawdzana przez:
+
+- przeglądy granic modułów i automatyczne wykrywanie niedozwolonych zależności;
+- testy jednostkowe reguł domenowych;
+- testy integracyjne operacji bazodanowych i współpracy modułów;
+- testy współbieżnych prób rezerwacji tego samego egzemplarza;
+- testy scenariuszy kaucji: zwrot całości, częściowe potrącenie i pełne zatrzymanie;
+- testy uprawnień klienta i pracownika;
+- testy odporności integracji na ponowne dostarczenie zadania lub webhooka;
+- utrzymywanie dokumentacji OpenAPI zgodnej z działającym API.
+
+## 7. Warunki ponownego rozpatrzenia
+
+Decyzję należy ponownie przeanalizować, jeżeli:
+
+- pomiary wykażą potrzebę niezależnego skalowania konkretnego obszaru;
+- pojawią się wymagania silniejszej izolacji awarii lub danych;
+- monolit będzie powodował mierzalne problemy z wdrażaniem albo utrzymaniem mimo zachowania granic modułów;
+- wymagania SEO, renderowania lub kompetencje zespołu uzasadnią zmianę technologii frontendu lub backendu.
+
+Ewentualne wydzielenie mikroserwisu powinno wynikać z udokumentowanej potrzeby i zostać opisane w nowym ADR.
+
+## 8. Powiązane dokumenty
+
+- README — sekcja 3.2: diagram kontenerów C4.
+- README — sekcja 3.3: stos technologiczny i uzasadnienie wyboru.
+- [ADR-002: Baza danych](ADR-002-baza-danych.md) — dokument planowany.
+- [ADR-003: Uwierzytelnianie](ADR-003-uwierzytelnianie.md) — dokument planowany.
