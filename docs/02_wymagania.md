@@ -16,8 +16,10 @@ Rozdział opisuje aktorów, procesy i wymagania dla tematu nr 11 — Platforma W
 | Operacja | Gość (ACT-01) | Klient (ACT-02) | Pracownik oddziału (ACT-03) | Administrator (ACT-04) |
 |---|---|---|---|---|
 | Przegląd katalogu i sprawdzenie dostępności (FR-01) | Tak | Tak | Tak | Tak |
+| Filtrowanie katalogu według kategorii (FR-12) | Tak | Tak | Tak | Tak |
 | Złożenie rezerwacji (FR-02) | Brak | Na własnym koncie | Brak | Brak |
 | Odczyt rezerwacji i jej statusu (FR-06) | Brak | Własne rezerwacje | Oddziały przypisane do konta | Brak |
+| Wyszukanie rezerwacji po numerze (FR-08) lub filtrowanie po statusie (FR-11) | Brak | Brak | Oddziały przypisane do konta | Brak |
 | Wydanie sprzętu (FR-03) | Brak | Brak | Oddziały przypisane do konta | Brak |
 | Zwrot i protokół uszkodzeń (FR-04) | Brak | Brak | Oddziały przypisane do konta | Brak |
 | Odczyt protokołu uszkodzeń w systemie (FR-09) | Brak | Brak | Oddziały przypisane do konta | Brak |
