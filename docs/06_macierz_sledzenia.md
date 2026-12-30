@@ -20,7 +20,7 @@ Typowe błędy: macierz uzupełniana w ostatniej chwili i niezgodna z treścią;
 
 | ID Wymagania | Opis skrócony | Element architektury / rozwiązanie | Rozdział / ADR | Sposób weryfikacji |
 | :--- | :--- | :--- | :--- | :--- |
-| NFR-01 | [czas odpowiedzi < 500 ms] | [indeksy na TERMIN(poczatek), cache listy terminów] | 4.1, ADR-00x | test obciążeniowy |
+| NFR-01 | Czas odpowiedzi ≤ 2 s dla 95% sprawdzeń dostępności przy 30 jednoczesnych użytkownikach | [indeksy na TERMIN(poczatek), cache listy terminów] | 4.1, ADR-00x | test obciążeniowy |
 | NFR-02 | [ ] | [ ] | 5.1 | |
 | NFR-05 | Poufność danych klientów | API aplikacji – kontrola właściciela rezerwacji na podstawie konta klienta | 3.2, 5.1 | Test 20 prób odczytu cudzych rezerwacji oraz porównanie odpowiedzi dla nieistniejących rezerwacji |
 | NFR-06 | Kontrola dostępu pracowników do oddziałów | API aplikacji – weryfikacja uprawnień pracownika i przypisania do oddziału przy każdym żądaniu | 3.2, 5.1 | Testy odczytu i zapisu danych dwóch oddziałów przed zmianą i po zmianie uprawnień |
