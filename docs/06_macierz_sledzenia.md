@@ -22,7 +22,9 @@ Typowe błędy: macierz uzupełniana w ostatniej chwili i niezgodna z treścią;
 | :--- | :--- | :--- | :--- | :--- |
 | NFR-01 | [czas odpowiedzi < 500 ms] | [indeksy na TERMIN(poczatek), cache listy terminów] | 4.1, ADR-00x | test obciążeniowy |
 | NFR-02 | [ ] | [ ] | 5.1 | |
-| … | | | | |
+| NFR-05 | Poufność danych klientów | API aplikacji – kontrola właściciela rezerwacji na podstawie konta klienta | 3.2, 5.1 | Test 20 prób odczytu cudzych rezerwacji oraz porównanie odpowiedzi dla nieistniejących rezerwacji |
+| NFR-06 | Kontrola dostępu pracowników do oddziałów | API aplikacji – weryfikacja uprawnień pracownika i przypisania do oddziału przy każdym żądaniu | 3.2, 5.1 | Testy odczytu i zapisu danych dwóch oddziałów przed zmianą i po zmianie uprawnień |
+| NFR-07 | Rozliczalność operacji dotyczących kaucji | API aplikacji i baza danych – rejestracja rozliczeń kaucji wraz z identyfikatorem pracownika, czasem operacji, kwotami i powiązaniem z protokołem w przypadku potrącenia | 3.2, 4.1, 5.1 | Kontrola kompletności i poprawności 20 testowych rozliczeń kaucji |
 
 ## 6.3. Kontrola pokrycia
 
