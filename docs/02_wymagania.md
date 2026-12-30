@@ -38,6 +38,54 @@ Identyfikatory dla diagramów opracowywanych na etapie `v0.5`:
 | PROC-01 | Sprawdzenie dostępności i rezerwacja sprzętu | FR-01, FR-02, FR-06, FR-08, FR-11, FR-12 |
 | PROC-02 | Wydanie, zwrot i rozliczenie kaucji | FR-03, FR-04, FR-05, FR-09, FR-10 |
 
+### PROC-01 — Sprawdzenie dostępności i rezerwacja sprzętu
+
+```mermaid
+flowchart TD
+  A([Start]) --> B["Klient wybiera sprzęt, oddział i termin"]
+  B --> C{"System: dane poprawne?"}
+  C -->|Nie| D["System wskazuje błędne pola"]
+  D --> B
+  C -->|Tak| E{"System: sprzęt dostępny?"}
+  E -->|Nie| F["System pokazuje brak dostępności"]
+  F --> B
+  E -->|Tak| G["Klient potwierdza rezerwację na swoim koncie"]
+  G --> H{"System: udało się potwierdzić dostępność i zapisać rezerwację?"}
+  H -->|Konflikt terminu| F
+  H -->|Błąd zapisu| I["System pokazuje błąd bez potwierdzenia rezerwacji"]
+  I --> B
+  H -->|Tak| J["System pokazuje numer, oddział, termin i status rezerwacji"]
+  J --> K([Koniec])
+```
+
+Do potwierdzenia pozostają przedmiot rezerwacji (typ sprzętu lub konkretny egzemplarz, [#3](https://github.com/zorroAP50/ZPZ_26-G007/issues/3)) oraz termin wygaśnięcia nieodebranej rezerwacji ([#4](https://github.com/zorroAP50/ZPZ_26-G007/issues/4)).
+
+### PROC-02 — Wydanie, zwrot i rozliczenie kaucji
+
+```mermaid
+flowchart TD
+  A([Start]) --> B["Pracownik otwiera rezerwację w swoim oddziale"]
+  B --> C{"Rezerwacja i egzemplarz gotowe do wydania?"}
+  C -->|Nie| D["System odmawia wydania i podaje przyczynę"]
+  D --> Z([Koniec próby])
+  C -->|Tak| E["Pracownik zapisuje wydanie, stan egzemplarza i pobraną kaucję"]
+  E --> F["Przy zwrocie pracownik identyfikuje wypożyczenie i egzemplarz"]
+  F --> G{"Egzemplarz odpowiada otwartemu wypożyczeniu?"}
+  G -->|Nie| H["System odmawia zapisu zwrotu. Pracownik weryfikuje dane."]
+  H --> F
+  G -->|Tak| I{"Czy sprzęt jest uszkodzony?"}
+  I -->|Nie| J["Pracownik zapisuje zwrot bez uszkodzeń"]
+  J --> K["Uprawniony pracownik zapisuje zwrot pełnej kaucji"]
+  I -->|Tak| L["Pracownik zapisuje zwrot i protokół. System wyklucza egzemplarz z dostępnej puli."]
+  L --> M{"Czy jest zatwierdzona decyzja o rozliczeniu szkody?"}
+  M -->|Nie| N([Rozliczenie oczekuje na decyzję])
+  M -->|Tak| O["Uprawniony pracownik rejestruje rozliczenie zgodnie z zatwierdzoną decyzją"]
+  K --> P([Kaucja rozliczona])
+  O --> P
+```
+
+Do potwierdzenia pozostają uprawnienia do zatwierdzania potrącenia oraz zasady postępowania, gdy szkoda przekracza wysokość kaucji ([#5](https://github.com/zorroAP50/ZPZ_26-G007/issues/5)).
+
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
 | ID | Tytuł | User Story | Priorytet | Proces | Moduł |
