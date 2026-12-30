@@ -1,15 +1,33 @@
 # 2. Specyfikacja Wymagań Systemowych
 
-Zakres roboczy `v0.1` obejmuje pięć wymagań Must Have dla tematu nr 11 — Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi.
+Rozdział opisuje aktorów, procesy i wymagania dla tematu nr 11 — Platforma Wypożyczalni Sprzętu Budowlanego i Narzędzi.
 
 ## 2.1. Aktorzy systemu
 
 | ID | Aktor | Kluczowe uprawnienia | Interesariusz |
 |---|---|---|---|
 | ACT-01 | Gość | Przegląda katalog i sprawdza dostępność sprzętu. | INT-02 |
-| ACT-02 | Klient indywidualny lub firmowy | Sprawdza dostępność, składa rezerwację i widzi jej potwierdzenie. | INT-02 |
+| ACT-02 | Klient indywidualny lub firmowy | Sprawdza dostępność, składa rezerwację i przegląda własne rezerwacje. | INT-02 |
 | ACT-03 | Pracownik oddziału | Obsługuje rezerwacje w swoim oddziale, rejestruje wydania i zwroty, sporządza protokoły i rozlicza kaucje w ramach nadanych uprawnień. | INT-03 |
 | ACT-04 | Administrator systemu | Zarządza kontami pracowników oraz ich dostępem do oddziałów. | INT-04 |
+
+### Macierz uprawnień
+
+| Operacja | Gość (ACT-01) | Klient (ACT-02) | Pracownik oddziału (ACT-03) | Administrator (ACT-04) |
+|---|---|---|---|---|
+| Przegląd katalogu i sprawdzenie dostępności (FR-01) | Tak | Tak | Tak | Tak |
+| Filtrowanie katalogu według kategorii (FR-12) | Tak | Tak | Tak | Tak |
+| Złożenie rezerwacji (FR-02) | Brak | Na własnym koncie | Brak | Brak |
+| Odczyt rezerwacji i jej statusu (FR-06) | Brak | Własne rezerwacje | Oddziały przypisane do konta | Brak |
+| Wyszukanie rezerwacji po numerze (FR-08) lub filtrowanie po statusie (FR-11) | Brak | Brak | Oddziały przypisane do konta | Brak |
+| Wydanie sprzętu (FR-03) | Brak | Brak | Oddziały przypisane do konta | Brak |
+| Zwrot i protokół uszkodzeń (FR-04) | Brak | Brak | Oddziały przypisane do konta | Brak |
+| Odczyt protokołu uszkodzeń w systemie (FR-09) | Brak | Brak | Oddziały przypisane do konta | Brak |
+| Rozliczenie kaucji (FR-05) | Brak | Brak | Oddziały przypisane do konta. Potrącenie wymaga wcześniejszego zatwierdzenia według reguły z #5. | Brak |
+| Odczyt rozliczenia kaucji (FR-10) | Brak | Brak | Oddziały przypisane do konta | Brak |
+| Nadanie i odebranie dostępu pracownikowi do oddziału (FR-07) | Brak | Brak | Brak | Tak |
+
+System sprawdza uprawnienie przy każdym odczycie i zapisie chronionych danych. Własność rezerwacji wynika z konta klienta, a dostęp pracownika z oddziału zapisanego przy rezerwacji lub wypożyczeniu. Pracownik bez przypisanego oddziału ma dostęp do publicznego katalogu. Zmiana numeru rezerwacji lub oddziału w żądaniu nie zmienia zakresu dostępu. Przy odmowie system nie ujawnia danych i nie zapisuje zmian.
 
 ## 2.2. Modele procesów biznesowych
 
@@ -17,18 +35,25 @@ Identyfikatory dla diagramów opracowywanych na etapie `v0.5`:
 
 | ID | Proces | Powiązane wymagania |
 |---|---|---|
-| PROC-01 | Sprawdzenie dostępności i rezerwacja sprzętu | FR-01, FR-02 |
-| PROC-02 | Wydanie, zwrot i rozliczenie kaucji | FR-03, FR-04, FR-05 |
+| PROC-01 | Sprawdzenie dostępności i rezerwacja sprzętu | FR-01, FR-02, FR-06, FR-08, FR-11, FR-12 |
+| PROC-02 | Wydanie, zwrot i rozliczenie kaucji | FR-03, FR-04, FR-05, FR-09, FR-10 |
 
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
 | ID | Tytuł | User Story | Priorytet | Proces | Moduł |
 |---|---|---|---|---|---|
-| FR-01 | Sprawdzenie dostępności | Jako klient chcę sprawdzić dostępność wybranego sprzętu w danym oddziale i terminie, aby zaplanować wypożyczenie. | Must | PROC-01 | MOD-01 |
+| FR-01 | Sprawdzenie dostępności | Jako osoba szukająca sprzętu chcę sprawdzić dostępność wybranego sprzętu w danym oddziale i terminie, aby zaplanować wypożyczenie. | Must | PROC-01 | MOD-01 |
 | FR-02 | Rezerwacja sprzętu | Jako klient chcę potwierdzić rezerwację dostępnego sprzętu, aby mieć zagwarantowaną jego dostępność w wybranym terminie. | Must | PROC-01 | MOD-02 |
 | FR-03 | Rejestracja wydania | Jako pracownik oddziału chcę zarejestrować wydanie sprzętu, aby ustalić, który egzemplarz i w jakim stanie przekazano klientowi. | Must | PROC-02 | MOD-03 |
 | FR-04 | Rejestracja zwrotu | Jako pracownik oddziału chcę zarejestrować stan zwracanego sprzętu, aby udokumentować wynik kontroli przy zwrocie. | Must | PROC-02 | MOD-04 |
 | FR-05 | Rozliczenie kaucji | Jako pracownik oddziału chcę rozliczyć kaucję po zwrocie sprzętu, aby zapisać, ile zwrócono klientowi i z jakiego powodu potrącono ewentualną kwotę. | Must | PROC-02 | MOD-05 |
+| FR-06 | Podgląd własnej rezerwacji | Jako klient chcę zobaczyć szczegóły i status własnej rezerwacji, aby wiedzieć, kiedy i gdzie odebrać sprzęt. | Must | PROC-01 | MOD-02 |
+| FR-07 | Zarządzanie dostępem do oddziału | Jako administrator chcę nadawać i odbierać pracownikowi dostęp do określonych oddziałów, aby mógł obsługiwać właściwe rezerwacje i wypożyczenia. | Must | Przekrojowe | Wszystkie |
+| FR-08 | Wyszukanie rezerwacji po numerze | Jako pracownik oddziału chcę wyszukać rezerwację po numerze, aby szybko odnaleźć właściwy wpis przy obsłudze klienta. | Should | PROC-01 | MOD-02 |
+| FR-09 | Podgląd protokołu uszkodzeń | Jako pracownik oddziału chcę otworzyć protokół dla zwróconego egzemplarza, aby wyjaśnić odnotowany przy zwrocie stan sprzętu. | Should | PROC-02 | MOD-04 |
+| FR-10 | Podgląd rozliczenia kaucji | Jako pracownik oddziału chcę sprawdzić zapisane rozliczenie, aby wyjaśnić klientowi pobraną kwotę, zwrot i podstawę potrącenia. | Should | PROC-02 | MOD-05 |
+| FR-11 | Filtrowanie rezerwacji po statusie | Jako pracownik oddziału chcę przefiltrować rezerwacje swojego oddziału według statusu, aby szybko znaleźć oczekujące na odbiór. | Could | PROC-01 | MOD-02 |
+| FR-12 | Filtrowanie katalogu według kategorii | Jako osoba przeglądająca katalog chcę zawęzić listę do kategorii sprzętu, aby szybciej znaleźć potrzebne narzędzie. | Could | PROC-01 | MOD-01 |
 
 ### FR-01 — Sprawdzenie dostępności
 
@@ -84,11 +109,35 @@ Identyfikatory dla diagramów opracowywanych na etapie `v0.5`:
 - **When:** Uprawniony pracownik zatwierdza rozliczenie.
 - **Then:** System zapisuje 120 zł potrącenia, 380 zł do zwrotu oraz powiązanie z protokołem. Kolejna próba rozliczenia tej samej kaucji nie tworzy drugiego rozliczenia.
 
+### FR-06 — Podgląd własnej rezerwacji
+
+- **Given:** Zalogowany klient ma potwierdzoną rezerwację w oddziale A.
+- **When:** Otwiera ją na swoim koncie.
+- **Then:** System pokazuje numer, wybrany sprzęt, oddział, termin i status rezerwacji.
+
+**Próba odczytu cudzej rezerwacji**
+
+- **Given:** Zalogowany klient zna numer rezerwacji należącej do innego konta.
+- **When:** Próbuje otworzyć jej szczegóły.
+- **Then:** System odmawia dostępu bez ujawniania szczegółów lub potwierdzania istnienia tej rezerwacji.
+
+### FR-07 — Zarządzanie dostępem do oddziału
+
+- **Given:** Zalogowany administrator ma aktywne konto pracownika przypisane do oddziału A, a oddział B obsługuje własne rezerwacje i wypożyczenia.
+- **When:** Administrator odbiera pracownikowi dostęp do oddziału A i nadaje dostęp do oddziału B.
+- **Then:** Przy następnym żądaniu pracownik może odczytywać dane i wykonywać dozwolone operacje w oddziale B. System odmawia odczytu i zapisu danych oddziału A, także w już otwartej sesji.
+
+**Próba zmiany uprawnień bez roli administratora**
+
+- **Given:** Zalogowany pracownik nie ma roli administratora.
+- **When:** Próbuje zmienić przypisanie do oddziału na dowolnym koncie pracowniczym.
+- **Then:** System odmawia dostępu, a przypisanie pozostaje bez zmian.
+
 ### Reguły do uzgodnienia z zamawiającym
 
-- Czy klient rezerwuje konkretny egzemplarz, czy typ sprzętu, a egzemplarz przydziela oddział?
-- Po jakim czasie wygasa rezerwacja, jeśli klient nie odbierze sprzętu?
-- Kto może zatwierdzić potrącenie z kaucji i jak postępować, gdy koszt szkody jest wyższy niż kaucja?
+- Czy klient rezerwuje konkretny egzemplarz, czy typ sprzętu, a egzemplarz przydziela oddział? Zgłoszenie #3.
+- Po jakim czasie wygasa rezerwacja, jeśli klient nie odbierze sprzętu? Zgłoszenie #4.
+- Kto może zatwierdzić potrącenie z kaucji i jak postępować, gdy koszt szkody jest wyższy niż kaucja? Zgłoszenie #5.
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 
